@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Indra Provision Store | Admin Login</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand"><div class="logo">IPS</div><div><h1>Indra Provision Store</h1><p>Store Management</p></div></header>
+    <section id="loginBox" class="panel login">
+      <h2>Admin Login</h2><p class="muted">केवल अधिकृत एडमिन लॉगिन कर सकते हैं।</p>
+      <form id="loginForm">
+        <label>Email</label><input id="email" type="email" placeholder="Admin email" required autocomplete="username">
+        <label>Password</label><input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit">Login</button>
+      </form>
+      <p id="loginMsg" class="msg"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="topbar"><div><h2>Admin Dashboard</h2><p id="welcome" class="muted"></p></div><button id="logoutBtn" class="secondary">Logout</button></div>
+      <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
+      <section id="productsTab" class="panel">
+        <div class="toolbar"><input id="search" placeholder="Product search..."><select id="categoryFilter"><option value="">All categories</option></select></div>
+        <p class="hint">Fruit/Vegetable का Base Rate डालें। वजन के pack की कीमत वेबसाइट के नियम के अनुसार निकाली जाएगी।</p>
+        <div id="productList" class="product-list">Loading...</div>
+      </section>
+      <section id="ordersTab" class="panel" hidden><div id="ordersList">Loading orders...</div></section>
+    </section>
+    <footer>Indra Provision Store • Varsamedi, Anjar • 8733042025</footer>
+  </main>
+</body>
+</html>

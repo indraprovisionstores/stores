@@ -59,3 +59,11 @@ STORE POLICIES:
 - Delivery timings and service area are confirmed by the store at order time.
 - Perishable goods: complaints about damaged/rotten/wrong/short items within 2 hours of delivery.
 - Approved remedies may include replacement, refund for affected item, or another agreed resolution.
+
+
+अतिरिक्त कैटलॉग अपडेट:
+- कुल 112 उत्पाद: Vegetables 6, Flower Vegetables & Beans 6, Fruits 18, Tropical & Regional Fruits 16, Berries & Dry Fruits 7, Grocery Items 8, Mobile Accessories 23 और Electrical Items 28.
+- मोबाइल एक्सेसरीज़ और इलेक्ट्रिकल सामान को अलग-अलग उप-श्रेणियों में बाँटा गया है।
+- हर उत्पाद के लिए अलग फोटो-सर्च इमेज लिंक, हिंदी विवरण, अंग्रेज़ी विवरण और शुरुआती स्टॉक 100 रखा गया है।
+- कीमतें अभी खाली हैं; Admin Panel से बाद में कीमत और स्टॉक अपडेट करें।
+- फोटो इंटरनेट से लोड होते हैं। यदि कोई बाहरी फोटो उपलब्ध न हो तो वेबसाइट fallback image दिखाएगी।

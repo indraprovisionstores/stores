@@ -67,3 +67,11 @@ STORE POLICIES:
 - हर उत्पाद के लिए अलग फोटो-सर्च इमेज लिंक, हिंदी विवरण, अंग्रेज़ी विवरण और शुरुआती स्टॉक 100 रखा गया है।
 - कीमतें अभी खाली हैं; Admin Panel से बाद में कीमत और स्टॉक अपडेट करें।
 - फोटो इंटरनेट से लोड होते हैं। यदि कोई बाहरी फोटो उपलब्ध न हो तो वेबसाइट fallback image दिखाएगी।
+
+
+PRICING RULES (RADHA WEBSITE KE JAISI):
+- Vegetables: Admin base price 250 gm ka dalega. Options: 250 gm, 500 gm, 1 kg, 2 kg, 5 kg, 10 kg. 10 kg par 10% bulk discount.
+- Fruits: Admin base price 500 gm ka dalega. Options: 500 gm, 1 kg, 2 kg, 5 kg. 5 kg par 5% bulk discount.
+- Coconut (nariyal) Radha setup ki tarah per piece (PC) hai.
+- Grocery, mobile accessories aur electrical items abhi per piece (PC) hi rahenge; inki pricing rules ko is update mein change nahi kiya gaya.
+- Base prices abhi blank hain; admin panel/database setup hone ke baad prices fill ki jayengi.

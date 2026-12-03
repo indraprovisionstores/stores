@@ -7,7 +7,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Fresh red tomatoes for everyday cooking, curries and salads."
+    "descriptionEn": "Fresh red tomatoes for everyday cooking, curries and salads.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "v02",
@@ -17,7 +20,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Selected potatoes for everyday meals, fries and snacks."
+    "descriptionEn": "Selected potatoes for everyday meals, fries and snacks.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "v03",
@@ -27,7 +33,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Fresh onions, perfect for everyday cooking and seasoning."
+    "descriptionEn": "Fresh onions, perfect for everyday cooking and seasoning.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "v04",
@@ -37,7 +46,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Fresh green chillies to add a spicy kick to your meals."
+    "descriptionEn": "Fresh green chillies to add a spicy kick to your meals.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "v05",
@@ -47,7 +59,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Fresh cucumber for salads and light snacks."
+    "descriptionEn": "Fresh cucumber for salads and light snacks.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "v06",
@@ -57,7 +72,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Fresh cauliflower for sabzi, curries and parathas."
+    "descriptionEn": "Fresh cauliflower for sabzi, curries and parathas.",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "g01",
@@ -67,7 +85,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Everyday rice for your regular meals. Confirm pack and brand with the store."
+    "descriptionEn": "Everyday rice for your regular meals. Confirm pack and brand with the store.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g02",
@@ -77,7 +98,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1627485937980-221c88ac04f9?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Wheat flour for making everyday rotis and parathas."
+    "descriptionEn": "Wheat flour for making everyday rotis and parathas.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g03",
@@ -87,7 +111,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1515543904379-3d757able?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Toor dal for dal, sambhar and everyday meals."
+    "descriptionEn": "Toor dal for dal, sambhar and everyday meals.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g04",
@@ -97,7 +124,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Cooking oil for your everyday kitchen needs."
+    "descriptionEn": "Cooking oil for your everyday kitchen needs.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g05",
@@ -107,7 +137,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Sugar for tea, sweets and everyday use."
+    "descriptionEn": "Sugar for tea, sweets and everyday use.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g06",
@@ -117,7 +150,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Everyday tea for your favourite cup of chai."
+    "descriptionEn": "Everyday tea for your favourite cup of chai.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g07",
@@ -127,7 +163,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Biscuits for tea-time and quick snacks."
+    "descriptionEn": "Biscuits for tea-time and quick snacks.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "g08",
@@ -137,7 +176,10 @@ window.INDRA_PRODUCTS = [
     "price": null,
     "stock": 100,
     "image": "https://images.unsplash.com/photo-1600857062241-98e5dba7f214?auto=format&fit=crop&w=700&q=82",
-    "descriptionEn": "Bath soap for everyday personal hygiene."
+    "descriptionEn": "Bath soap for everyday personal hygiene.",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-001",
@@ -148,7 +190,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh broccoli for salads, stir-fries and healthy meals.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/broccoli?lock=1"
+    "image": "https://loremflickr.com/640/480/broccoli?lock=1",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-002",
@@ -159,7 +204,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Drumsticks for sambar and traditional vegetable dishes.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/drumstick%20vegetable?lock=2"
+    "image": "https://loremflickr.com/640/480/drumstick%20vegetable?lock=2",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-003",
@@ -170,7 +218,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh cluster beans for everyday curries.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/cluster%20beans?lock=3"
+    "image": "https://loremflickr.com/640/480/cluster%20beans?lock=3",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-004",
@@ -181,7 +232,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh green beans for curries and stir-fries.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/green%20beans?lock=4"
+    "image": "https://loremflickr.com/640/480/green%20beans?lock=4",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-005",
@@ -192,7 +246,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Kidney beans for rich, hearty rajma curry.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/kidney%20beans?lock=5"
+    "image": "https://loremflickr.com/640/480/kidney%20beans?lock=5",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-006",
@@ -203,7 +260,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Mushrooms for curries, soups and snacks.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/mushroom?lock=6"
+    "image": "https://loremflickr.com/640/480/mushroom?lock=6",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 250
   },
   {
     "id": "new-007",
@@ -214,7 +274,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Crisp and juicy apples for everyday snacking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/red%20apple?lock=7"
+    "image": "https://loremflickr.com/640/480/red%20apple?lock=7",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-008",
@@ -225,7 +288,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Ripe bananas for breakfast and snacks.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/banana%20fruit?lock=8"
+    "image": "https://loremflickr.com/640/480/banana%20fruit?lock=8",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-009",
@@ -236,7 +302,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet juicy mangoes, subject to seasonal availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/mango%20fruit?lock=9"
+    "image": "https://loremflickr.com/640/480/mango%20fruit?lock=9",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-010",
@@ -247,7 +316,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Juicy oranges for a refreshing snack.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/orange%20fruit?lock=10"
+    "image": "https://loremflickr.com/640/480/orange%20fruit?lock=10",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-011",
@@ -258,7 +330,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh sweet grapes, ready to enjoy.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/grapes?lock=11"
+    "image": "https://loremflickr.com/640/480/grapes?lock=11",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-012",
@@ -269,7 +344,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Refreshing juicy watermelon for warm days.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/watermelon?lock=12"
+    "image": "https://loremflickr.com/640/480/watermelon?lock=12",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-013",
@@ -280,7 +358,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet muskmelon, delicious when chilled.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/muskmelon?lock=13"
+    "image": "https://loremflickr.com/640/480/muskmelon?lock=13",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-014",
@@ -291,7 +372,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Pomegranate with juicy seeds for snacks and juice.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/pomegranate?lock=14"
+    "image": "https://loremflickr.com/640/480/pomegranate?lock=14",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-015",
@@ -302,7 +386,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Ripe papaya for breakfast and fruit bowls.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/papaya%20fruit?lock=15"
+    "image": "https://loremflickr.com/640/480/papaya%20fruit?lock=15",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-016",
@@ -313,7 +400,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh guava, delicious plain or with seasoning.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/guava%20fruit?lock=16"
+    "image": "https://loremflickr.com/640/480/guava%20fruit?lock=16",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-017",
@@ -324,7 +414,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet-tangy pineapple for juice and fruit salads.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/pineapple%20fruit?lock=17"
+    "image": "https://loremflickr.com/640/480/pineapple%20fruit?lock=17",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-018",
@@ -335,7 +428,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh lemons for drinks, cooking and seasoning.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/lemon?lock=18"
+    "image": "https://loremflickr.com/640/480/lemon?lock=18",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-019",
@@ -346,7 +442,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Juicy sweet lime, great for fresh juice.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/sweet%20lime%20mosambi?lock=19"
+    "image": "https://loremflickr.com/640/480/sweet%20lime%20mosambi?lock=19",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-020",
@@ -357,7 +456,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet juicy pears for a light snack.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/pear%20fruit?lock=20"
+    "image": "https://loremflickr.com/640/480/pear%20fruit?lock=20",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-021",
@@ -368,7 +470,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Soft juicy peaches, subject to seasonal availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/peach%20fruit?lock=21"
+    "image": "https://loremflickr.com/640/480/peach%20fruit?lock=21",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-022",
@@ -379,7 +484,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet-tart plums for fresh snacking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/plum%20fruit?lock=22"
+    "image": "https://loremflickr.com/640/480/plum%20fruit?lock=22",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-023",
@@ -390,7 +498,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Apricots, fresh or dried depending on availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/apricot%20fruit?lock=23"
+    "image": "https://loremflickr.com/640/480/apricot%20fruit?lock=23",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-024",
@@ -401,7 +512,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Juicy cherries for desserts and snacking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/cherry%20fruit?lock=24"
+    "image": "https://loremflickr.com/640/480/cherry%20fruit?lock=24",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-025",
@@ -412,7 +526,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet sapodilla with a naturally rich flavour.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/sapodilla%20chikoo?lock=25"
+    "image": "https://loremflickr.com/640/480/sapodilla%20chikoo?lock=25",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-026",
@@ -423,7 +540,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Seasonal custard apple with creamy sweet pulp.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/custard%20apple?lock=26"
+    "image": "https://loremflickr.com/640/480/custard%20apple?lock=26",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-027",
@@ -434,7 +554,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Jackfruit, enjoyed ripe or used in savoury dishes.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/jackfruit?lock=27"
+    "image": "https://loremflickr.com/640/480/jackfruit?lock=27",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-028",
@@ -445,7 +568,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Juicy lychees, subject to seasonal availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/lychee%20fruit?lock=28"
+    "image": "https://loremflickr.com/640/480/lychee%20fruit?lock=28",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-029",
@@ -456,7 +582,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Coconut for its refreshing water and tender flesh.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/coconut?lock=29"
+    "image": "https://loremflickr.com/640/480/coconut?lock=29",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-030",
@@ -467,7 +596,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Seasonal Java plums with a sweet-tart taste.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/jamun%20java%20plum?lock=30"
+    "image": "https://loremflickr.com/640/480/jamun%20java%20plum?lock=30",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-031",
@@ -478,7 +610,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Indian gooseberry for chutneys and traditional uses.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/amla%20indian%20gooseberry?lock=31"
+    "image": "https://loremflickr.com/640/480/amla%20indian%20gooseberry?lock=31",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-032",
@@ -489,7 +624,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh jujube fruits, subject to seasonal availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/jujube%20ber?lock=32"
+    "image": "https://loremflickr.com/640/480/jujube%20ber?lock=32",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-033",
@@ -500,7 +638,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Soft mulberries for fresh snacking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/mulberry?lock=33"
+    "image": "https://loremflickr.com/640/480/mulberry?lock=33",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-034",
@@ -511,7 +652,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Tamarind for chutneys and tangy recipes.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/tamarind?lock=34"
+    "image": "https://loremflickr.com/640/480/tamarind?lock=34",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-035",
@@ -522,7 +666,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wood apple, a seasonal regional fruit.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wood%20apple%20fruit?lock=35"
+    "image": "https://loremflickr.com/640/480/wood%20apple%20fruit?lock=35",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-036",
@@ -533,7 +680,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Starfruit with a crisp sweet-tart flavour.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/starfruit?lock=36"
+    "image": "https://loremflickr.com/640/480/starfruit?lock=36",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-037",
@@ -544,7 +694,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Dragon fruit for fresh snacking and fruit bowls.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/dragon%20fruit?lock=37"
+    "image": "https://loremflickr.com/640/480/dragon%20fruit?lock=37",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-038",
@@ -555,7 +708,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet-tangy kiwi for fruit salads.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/kiwi%20fruit?lock=38"
+    "image": "https://loremflickr.com/640/480/kiwi%20fruit?lock=38",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-039",
@@ -566,7 +722,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Figs, fresh or dried depending on availability.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/fig%20fruit?lock=39"
+    "image": "https://loremflickr.com/640/480/fig%20fruit?lock=39",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-040",
@@ -577,7 +736,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet dates for snacking and natural sweetness.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/dates%20fruit?lock=40"
+    "image": "https://loremflickr.com/640/480/dates%20fruit?lock=40",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-041",
@@ -588,7 +750,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fresh strawberries for desserts and snacking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/strawberry%20fruit?lock=41"
+    "image": "https://loremflickr.com/640/480/strawberry%20fruit?lock=41",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-042",
@@ -599,7 +764,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Blueberries for fruit bowls and desserts.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/blueberry%20fruit?lock=42"
+    "image": "https://loremflickr.com/640/480/blueberry%20fruit?lock=42",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-043",
@@ -610,7 +778,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Sweet raisins for snacks and desserts.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/raisins?lock=43"
+    "image": "https://loremflickr.com/640/480/raisins?lock=43",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-044",
@@ -621,7 +792,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Almonds for snacking and cooking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/almonds?lock=44"
+    "image": "https://loremflickr.com/640/480/almonds?lock=44",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-045",
@@ -632,7 +806,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Cashews for snacking and Indian sweets.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/cashew%20nuts?lock=45"
+    "image": "https://loremflickr.com/640/480/cashew%20nuts?lock=45",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-046",
@@ -643,7 +820,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Pistachios for snacking and dessert toppings.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/pistachio%20nuts?lock=46"
+    "image": "https://loremflickr.com/640/480/pistachio%20nuts?lock=46",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-047",
@@ -654,7 +834,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Walnuts for snacking and baking.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/walnut%20nuts?lock=47"
+    "image": "https://loremflickr.com/640/480/walnut%20nuts?lock=47",
+    "sellingType": "weight",
+    "unit": "kg",
+    "baseUnitGrams": 500
   },
   {
     "id": "new-048",
@@ -665,7 +848,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Charger for compatible phones and devices.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/phone%20charger?lock=48"
+    "image": "https://loremflickr.com/640/480/phone%20charger?lock=48",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-049",
@@ -676,7 +862,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Cable for charging and data transfer.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/usb%20charging%20cable?lock=49"
+    "image": "https://loremflickr.com/640/480/usb%20charging%20cable?lock=49",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-050",
@@ -687,7 +876,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Portable power bank for charging on the go.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/power%20bank?lock=50"
+    "image": "https://loremflickr.com/640/480/power%20bank?lock=50",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-051",
@@ -698,7 +890,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wireless charging pad for compatible devices.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wireless%20charger?lock=51"
+    "image": "https://loremflickr.com/640/480/wireless%20charger?lock=51",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-052",
@@ -709,7 +904,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Car charger for charging phones while travelling.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/car%20phone%20charger?lock=52"
+    "image": "https://loremflickr.com/640/480/car%20phone%20charger?lock=52",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-053",
@@ -720,7 +918,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Protective case for compatible phone models.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/phone%20case%20cover?lock=53"
+    "image": "https://loremflickr.com/640/480/phone%20case%20cover?lock=53",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-054",
@@ -731,7 +932,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Flip wallet cover for compatible phones.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/flip%20phone%20cover?lock=54"
+    "image": "https://loremflickr.com/640/480/flip%20phone%20cover?lock=54",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-055",
@@ -742,7 +946,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Screen protector for compatible phone models.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/tempered%20glass%20screen%20protector?lock=55"
+    "image": "https://loremflickr.com/640/480/tempered%20glass%20screen%20protector?lock=55",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-056",
@@ -753,7 +960,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Grip accessory for holding and propping up a phone.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/phone%20ring%20holder?lock=56"
+    "image": "https://loremflickr.com/640/480/phone%20ring%20holder?lock=56",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-057",
@@ -764,7 +974,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Pouch for carrying and protecting a phone.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/mobile%20phone%20pouch?lock=57"
+    "image": "https://loremflickr.com/640/480/mobile%20phone%20pouch?lock=57",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-058",
@@ -775,7 +988,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wired earphones for calls and music.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wired%20earphones?lock=58"
+    "image": "https://loremflickr.com/640/480/wired%20earphones?lock=58",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-059",
@@ -786,7 +1002,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wireless earbuds for compatible devices.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wireless%20earbuds?lock=59"
+    "image": "https://loremflickr.com/640/480/wireless%20earbuds?lock=59",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-060",
@@ -797,7 +1016,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Headphones for music and calls.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/headphones?lock=60"
+    "image": "https://loremflickr.com/640/480/headphones?lock=60",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-061",
@@ -808,7 +1030,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wireless neckband earphones.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/bluetooth%20neckband?lock=61"
+    "image": "https://loremflickr.com/640/480/bluetooth%20neckband?lock=61",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-062",
@@ -819,7 +1044,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Bluetooth speaker for wireless audio.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/bluetooth%20speaker?lock=62"
+    "image": "https://loremflickr.com/640/480/bluetooth%20speaker?lock=62",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-063",
@@ -830,7 +1058,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Selfie stick for selfies and group photos.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/selfie%20stick?lock=63"
+    "image": "https://loremflickr.com/640/480/selfie%20stick?lock=63",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-064",
@@ -841,7 +1072,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Tripod for steady phone or camera shots.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/camera%20tripod?lock=64"
+    "image": "https://loremflickr.com/640/480/camera%20tripod?lock=64",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-065",
@@ -852,7 +1086,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Stand or holder for hands-free viewing.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/mobile%20phone%20stand?lock=65"
+    "image": "https://loremflickr.com/640/480/mobile%20phone%20stand?lock=65",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-066",
@@ -863,7 +1100,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Clip-on lens attachment for compatible phone cameras.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/phone%20camera%20lens?lock=66"
+    "image": "https://loremflickr.com/640/480/phone%20camera%20lens?lock=66",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-067",
@@ -874,7 +1114,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Memory card for photos, videos and files.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/sd%20memory%20card?lock=67"
+    "image": "https://loremflickr.com/640/480/sd%20memory%20card?lock=67",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-068",
@@ -885,7 +1128,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "USB flash drive for storing and transferring files.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/usb%20flash%20drive?lock=68"
+    "image": "https://loremflickr.com/640/480/usb%20flash%20drive?lock=68",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-069",
@@ -896,7 +1142,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "OTG adapter for connecting USB devices to compatible phones.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/otg%20adapter?lock=69"
+    "image": "https://loremflickr.com/640/480/otg%20adapter?lock=69",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-070",
@@ -907,7 +1156,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Tool for opening a phone SIM tray.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/sim%20ejector%20pin?lock=70"
+    "image": "https://loremflickr.com/640/480/sim%20ejector%20pin?lock=70",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-071",
@@ -918,7 +1170,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "1-way or 2-way switch for lighting and other points.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20wall%20switch?lock=71"
+    "image": "https://loremflickr.com/640/480/electrical%20wall%20switch?lock=71",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-072",
@@ -929,7 +1184,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Electrical socket for compatible appliances.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20wall%20socket?lock=72"
+    "image": "https://loremflickr.com/640/480/electrical%20wall%20socket?lock=72",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-073",
@@ -940,7 +1198,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Plug top for compatible electrical appliances.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/three%20pin%20plug?lock=73"
+    "image": "https://loremflickr.com/640/480/three%20pin%20plug?lock=73",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-074",
@@ -951,7 +1212,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Multi-plug adapter for compatible connections.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/multi%20plug%20adapter?lock=74"
+    "image": "https://loremflickr.com/640/480/multi%20plug%20adapter?lock=74",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-075",
@@ -962,7 +1226,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Regulator or dimmer for compatible fittings.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/fan%20regulator?lock=75"
+    "image": "https://loremflickr.com/640/480/fan%20regulator?lock=75",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-076",
@@ -973,7 +1240,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Modular plate for switch and socket fittings.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/modular%20switch%20board?lock=76"
+    "image": "https://loremflickr.com/640/480/modular%20switch%20board?lock=76",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-077",
@@ -984,7 +1254,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Extension board for additional power outlets.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/extension%20board?lock=77"
+    "image": "https://loremflickr.com/640/480/extension%20board?lock=77",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-078",
@@ -995,7 +1268,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Batten, angle or pendant holder for bulbs.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/bulb%20holder?lock=78"
+    "image": "https://loremflickr.com/640/480/bulb%20holder?lock=78",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-079",
@@ -1006,7 +1282,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Push switch for doorbell circuits.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/door%20bell%20switch?lock=79"
+    "image": "https://loremflickr.com/640/480/door%20bell%20switch?lock=79",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-080",
@@ -1017,7 +1296,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Electrical cable for wiring; select the correct rating.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20wire%20cable?lock=80"
+    "image": "https://loremflickr.com/640/480/electrical%20wire%20cable?lock=80",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-081",
@@ -1028,7 +1310,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Conduit pipe to route and protect wiring.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/pvc%20electrical%20conduit?lock=81"
+    "image": "https://loremflickr.com/640/480/pvc%20electrical%20conduit?lock=81",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-082",
@@ -1039,7 +1324,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Casing and capping for organized surface wiring.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20casing%20capping?lock=82"
+    "image": "https://loremflickr.com/640/480/electrical%20casing%20capping?lock=82",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-083",
@@ -1050,7 +1338,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Box for housing electrical wire joints.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20junction%20box?lock=83"
+    "image": "https://loremflickr.com/640/480/electrical%20junction%20box?lock=83",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-084",
@@ -1061,7 +1352,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Box for fan or concealed electrical fittings.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20fan%20box?lock=84"
+    "image": "https://loremflickr.com/640/480/electrical%20fan%20box?lock=84",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-085",
@@ -1072,7 +1366,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Distribution enclosure for circuit breakers.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20distribution%20board?lock=85"
+    "image": "https://loremflickr.com/640/480/electrical%20distribution%20board?lock=85",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-086",
@@ -1083,7 +1380,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fittings for joining and redirecting conduit pipes.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20conduit%20fittings?lock=86"
+    "image": "https://loremflickr.com/640/480/electrical%20conduit%20fittings?lock=86",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-087",
@@ -1094,7 +1394,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Clips for securing wires and conduits.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wire%20clips%20electrical?lock=87"
+    "image": "https://loremflickr.com/640/480/wire%20clips%20electrical?lock=87",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-088",
@@ -1105,7 +1408,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "MCB for overload and short-circuit protection.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20mcb%20breaker?lock=88"
+    "image": "https://loremflickr.com/640/480/electrical%20mcb%20breaker?lock=88",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-089",
@@ -1116,7 +1422,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Device for residual-current or earth-leakage protection.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/rccb%20electrical%20breaker?lock=89"
+    "image": "https://loremflickr.com/640/480/rccb%20electrical%20breaker?lock=89",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-090",
@@ -1127,7 +1436,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Fuse for compatible circuit protection.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20fuse%20kitkat?lock=90"
+    "image": "https://loremflickr.com/640/480/electrical%20fuse%20kitkat?lock=90",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-091",
@@ -1138,7 +1450,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Insulation tape for electrical applications.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20insulation%20tape?lock=91"
+    "image": "https://loremflickr.com/640/480/electrical%20insulation%20tape?lock=91",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-092",
@@ -1149,7 +1464,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Parts for joining and terminating electrical wires.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20wire%20connector?lock=92"
+    "image": "https://loremflickr.com/640/480/electrical%20wire%20connector?lock=92",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-093",
@@ -1160,7 +1478,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Capacitor for compatible ceiling fans.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/ceiling%20fan%20capacitor?lock=93"
+    "image": "https://loremflickr.com/640/480/ceiling%20fan%20capacitor?lock=93",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-094",
@@ -1171,7 +1492,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Wall plugs and screws for mounting and fittings.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/wall%20plugs%20screws?lock=94"
+    "image": "https://loremflickr.com/640/480/wall%20plugs%20screws?lock=94",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-095",
@@ -1182,7 +1506,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Line tester for checking electrical points.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/electrical%20line%20tester?lock=95"
+    "image": "https://loremflickr.com/640/480/electrical%20line%20tester?lock=95",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-096",
@@ -1193,7 +1520,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Multimeter for measuring electrical values.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/digital%20multimeter?lock=96"
+    "image": "https://loremflickr.com/640/480/digital%20multimeter?lock=96",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-097",
@@ -1204,7 +1534,10 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Pliers for common gripping and cutting tasks.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/combination%20pliers?lock=97"
+    "image": "https://loremflickr.com/640/480/combination%20pliers?lock=97",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   },
   {
     "id": "new-098",
@@ -1215,6 +1548,9 @@ window.INDRA_PRODUCTS = [
     "descriptionEn": "Screwdriver for tightening and loosening screws.",
     "price": null,
     "stock": 100,
-    "image": "https://loremflickr.com/640/480/screwdriver%20tool?lock=98"
+    "image": "https://loremflickr.com/640/480/screwdriver%20tool?lock=98",
+    "sellingType": "piece",
+    "unit": "PC",
+    "baseUnitGrams": 0
   }
 ];

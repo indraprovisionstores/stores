@@ -1,0 +1,53 @@
+INDRA PROVISION STORE - WEBSITE PACKAGE (GitHub Pages Ready)
+
+UPLOAD:
+1. ZIP extract करें.
+2. अंदर का 'indra-provision-store' folder खोलें.
+3. उसके सभी files GitHub repository के root में upload करें.
+4. GitHub Settings > Pages > Deploy from branch > main / root चुनें.
+
+SHOP DETAILS:
+- Name: Indra Provision Store
+- Phone / WhatsApp: 8733042025
+- Address: Varsamedi, Anjar
+- Hours: 24 hours
+- Categories: Vegetables, Fruits, Grocery Items, Electronic Accessories
+- Every product starts with stock = 100.
+- Product prices are intentionally blank and can be entered later.
+
+HOW TO ADD PRICES:
+1. products.js खोलें.
+2. जिस item की कीमत डालनी हो, उसके "price": null को "price": 25 जैसे बदलें.
+3. File save करके GitHub पर update करें.
+4. Price set होने पर cart subtotal, service charge and total calculate करेगा.
+
+SERVICE CHARGES:
+- Items subtotal ₹0–₹250: ₹30
+- ₹251–₹499: ₹15
+- ₹500 or more: FREE
+- Late night fee ₹30 from 11:00 PM through 5:59 AM (India time)
+- No separate GST is added by this website.
+
+PAYMENT:
+- COD and UPI are shown.
+- UPI QR is copied exactly from the latest Radha Fruit & Vegetables website package.
+- UPI ID: 8733042025@kotakbank
+- UPI payments remain pending verification; website does not auto-mark payment as paid.
+
+WHATSAPP:
+- Orders open WhatsApp to 8733042025 with customer details and cart items prefilled.
+- Customer must press Send in WhatsApp. Static GitHub Pages cannot silently send a WhatsApp message or save orders in a database.
+
+PRODUCT PHOTOS:
+- Product photos load from Unsplash image URLs and require an internet connection.
+- Each item has its own product photo, description, category and stock count.
+
+IMPORTANT:
+- This package does not include Supabase or an admin panel.
+- If prices remain blank, order message clearly says price confirmation pending and shop confirms final bill in WhatsApp.
+
+LANGUAGE SUPPORT:
+- Website supports Hindi and English like a language switcher.
+- Tap the हिंदी / English button in the header to switch language.
+- The selected language is remembered in the same browser.
+- Product names remain clear in English; descriptions and category labels switch between Hindi and English.

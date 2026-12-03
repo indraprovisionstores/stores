@@ -22,10 +22,10 @@
     }[c]));
 
   const money = (n) =>
-    n == null || n === "" ? "" : Number(n).toFixed(2);
+    n == null || n === "" ? "0.00" : Number(n).toFixed(2);
 
   const productName = (p) =>
-    p.name_hi || p.name_en || "Unnamed Product";
+    p.name_hi || p.name_en || "Product";
 
   // LOGIN
   $("loginForm").addEventListener("submit", async (e) => {
@@ -33,7 +33,7 @@
 
     if (!db) {
       $("loginMsg").textContent =
-        "Supabase connection नहीं मिला। config.js या Supabase CDN जाँचें।";
+        "Supabase connection नहीं मिला। config.js या CDN जाँचें।";
       return;
     }
 
@@ -103,9 +103,9 @@
   // TABS
   document.querySelectorAll(".tab").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(b =>
-        b.classList.toggle("active", b === btn)
-      );
+      document.querySelectorAll(".tab").forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
 
       $("productsTab").hidden =
         btn.dataset.tab !== "products";
@@ -153,9 +153,9 @@
 
     const rows = products.filter(p => {
       const searchableText = [
-        p.name_hi,
-        p.name_en,
-        p.category
+        p.name_hi || "",
+        p.name_en || "",
+        p.category || ""
       ].join(" ").toLowerCase();
 
       return (!cat || p.category === cat) &&
@@ -166,24 +166,19 @@
       ? rows.map(p => `
         <div class="product" data-id="${escapeHtml(p.id)}">
 
-          <img src="${escapeHtml(
-            p.image_url ||
-            "https://placehold.co/100x100?text=Product"
-          )}" alt="${escapeHtml(productName(p))}">
+          <img
+            src="${escapeHtml(
+              p.image_url ||
+              "https://placehold.co/100x100?text=Product"
+            )}"
+            alt="${escapeHtml(productName(p))}">
 
           <div>
             <h3>${escapeHtml(productName(p))}</h3>
 
-            <small>
-              ${escapeHtml(p.name_en || "")}
-            </small>
-
+            <small>${escapeHtml(p.name_en || "")}</small>
             <br>
-
-            <small>
-              ${escapeHtml(p.category || "")}
-            </small>
-
+            <small>${escapeHtml(p.category || "")}</small>
             <br>
 
             <label>Photo</label>
@@ -192,8 +187,8 @@
 
           <div class="price">
             <label>Base Price (₹)</label>
-
-            <input class="rate"
+            <input
+              class="rate"
               type="number"
               min="0"
               step="0.01"
@@ -203,17 +198,15 @@
 
           <div class="stock">
             <label>Stock</label>
-
-            <input class="qty"
+            <input
+              class="qty"
               type="number"
               min="0"
               step="1"
               value="${p.stock ?? 0}">
           </div>
 
-          <button type="button" class="save">
-            Save
-          </button>
+          <button type="button" class="save">Save</button>
 
         </div>
       `).join("")
@@ -252,17 +245,17 @@
       stock
     };
 
-    const saveButton = card.querySelector(".save");
-    saveButton.disabled = true;
-    saveButton.textContent = "Saving...";
+    const button = card.querySelector(".save");
+    button.disabled = true;
+    button.textContent = "Saving...";
 
     const { error } = await db
       .from("products")
       .update(patch)
       .eq("id", id);
 
-    saveButton.disabled = false;
-    saveButton.textContent = "Save";
+    button.disabled = false;
+    button.textContent = "Save";
 
     if (error) {
       alert("Save Error: " + error.message);
@@ -270,7 +263,6 @@
     }
 
     const p = products.find(x => String(x.id) === String(id));
-
     if (p) Object.assign(p, patch);
 
     alert("Rate और Stock Save हो गया!");
@@ -285,7 +277,7 @@
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      alert("कृपया Image File ही चुनें।");
+      alert("कृपया Image File चुनें।");
       e.target.value = "";
       return;
     }
@@ -331,7 +323,6 @@
     }
 
     const p = products.find(x => String(x.id) === String(id));
-
     if (p) p.image_url = data.publicUrl;
 
     card.querySelector("img").src = data.publicUrl;
@@ -364,9 +355,7 @@
               Order #${escapeHtml(String(o.id).slice(0, 8))}
             </strong>
 
-            <span>
-              ₹${money(o.total_amount ?? o.total ?? 0)}
-            </span>
+            <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
           </div>
 
           <p>
@@ -374,9 +363,7 @@
             · ${escapeHtml(o.phone || "")}
           </p>
 
-          <small>
-            ${escapeHtml(o.created_at || "")}
-          </small>
+          <small>${escapeHtml(o.created_at || "")}</small>
 
           <p>
             ${escapeHtml(o.address || o.delivery_address || "")}
@@ -410,7 +397,7 @@
     document.querySelectorAll(".order-status").forEach(s => {
       s.addEventListener("change", async e => {
         const select = e.target;
-        const previousValue = select.dataset.previous || "pending";
+        const previous = select.dataset.previous || "pending";
 
         select.disabled = true;
 
@@ -423,7 +410,7 @@
 
         if (error) {
           alert("Order Error: " + error.message);
-          select.value = previousValue;
+          select.value = previous;
           return;
         }
 
@@ -444,4 +431,4 @@
   );
 
 })();
- 
+                                  

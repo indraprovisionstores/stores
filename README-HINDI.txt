@@ -75,3 +75,11 @@ PRICING RULES (RADHA WEBSITE KE JAISI):
 - Coconut (nariyal) Radha setup ki tarah per piece (PC) hai.
 - Grocery, mobile accessories aur electrical items abhi per piece (PC) hi rahenge; inki pricing rules ko is update mein change nahi kiya gaya.
 - Base prices abhi blank hain; admin panel/database setup hone ke baad prices fill ki jayengi.
+
+
+UPDATED CATALOG: 150 products total (112 existing + 38 additions).
+Added categories: Dairy & Bakery, Daily Essentials & Grocery, Snacks & Beverages,
+Personal Care, Basic OTC & First Aid, Home Care & Cleaning, Puja & Stationery,
+Small Electronics. All new product prices are blank (set rates in admin panel).
+Product photos are remote Unsplash image URLs and require internet access.
+Basic OTC/first-aid items are limited to non-prescription essentials; medicines are not listed.

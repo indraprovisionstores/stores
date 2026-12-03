@@ -14,29 +14,35 @@
 
   const escapeHtml = (s) =>
     String(s ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;",
-      '"': "&quot;", "'": "&#39;"
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
     }[c]));
 
   const money = (n) =>
     n == null || n === "" ? "" : Number(n).toFixed(2);
 
-  if (!db) {
-    $("loginMsg").textContent =
-      "Supabase connection नहीं मिला। config.js जाँचें।";
-    return;
-  }
-
-  // ADMIN LOGIN
+  // LOGIN: Event हमेशा attach होगा
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    if (!db) {
+      $("loginMsg").textContent =
+        "Supabase connection नहीं मिला। config.js या Supabase CDN जाँचें।";
+      return;
+    }
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
 
     $("loginMsg").textContent = "Logging in...";
 
     try {
       const { data, error } = await db.auth.signInWithPassword({
-        email: $("email").value.trim(),
-        password: $("password").value
+        email,
+        password
       });
 
       if (error) {
@@ -71,8 +77,11 @@
 
       $("loginBox").hidden = true;
       $("dashboard").hidden = false;
+
       $("welcome").textContent =
         "Welcome, " + (profile.full_name || user.email);
+
+      $("loginMsg").textContent = "";
 
       await loadProducts();
       await loadOrders();
@@ -84,7 +93,7 @@
 
   // LOGOUT
   $("logoutBtn").addEventListener("click", async () => {
-    await db.auth.signOut();
+    if (db) await db.auth.signOut();
     location.reload();
   });
 
@@ -278,8 +287,10 @@
             <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
           </div>
 
-          <p>${escapeHtml(o.customer_name || o.name || "Customer")}
-          · ${escapeHtml(o.phone || "")}</p>
+          <p>
+            ${escapeHtml(o.customer_name || o.name || "Customer")}
+            · ${escapeHtml(o.phone || "")}
+          </p>
 
           <small>${escapeHtml(o.created_at || "")}</small>
           <p>${escapeHtml(o.address || o.delivery_address || "")}</p>
@@ -316,8 +327,11 @@
     });
   }
 
+  // SEARCH
   $("search").addEventListener("input", renderProducts);
-  $("categoryFilter").addEventListener("change", renderProducts);
+
+  $("categoryFilter").addEventListener(
+    "change", renderProducts
+  );
 
 })();
-            

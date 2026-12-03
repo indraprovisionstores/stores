@@ -51,3 +51,11 @@ LANGUAGE SUPPORT:
 - Tap the हिंदी / English button in the header to switch language.
 - The selected language is remembered in the same browser.
 - Product names remain clear in English; descriptions and category labels switch between Hindi and English.
+
+STORE POLICIES:
+- A complete bilingual policies page is included at policies.html.
+- Footer links open Terms & Conditions, Privacy, Delivery, Cancellation, Return & Refund, and Contact & Grievance sections.
+- Policies are general store terms. Review them and adjust any operational details before treating them as final legal terms.
+- Delivery timings and service area are confirmed by the store at order time.
+- Perishable goods: complaints about damaged/rotten/wrong/short items within 2 hours of delivery.
+- Approved remedies may include replacement, refund for affected item, or another agreed resolution.

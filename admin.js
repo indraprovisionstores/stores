@@ -12,19 +12,63 @@
   const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = (n) => n == null || n === "" ? "" : Number(n).toFixed(2);
 
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!db) return;
-    $("loginMsg").textContent = "Logging in...";
-    const { data, error } = await db.auth.signInWithPassword({email:$("email").value.trim(), password:$("password").value});
-    if (error) { $("loginMsg").textContent = error.message; return; }
-    user = data.user;
-    const { data: profile, error: profileError } = await db.from("profiles").select("role,full_name").eq("id", user.id).single();
-    if (profileError || profile?.role !== "admin") {
-      await db.auth.signOut();
-      $("loginMsg").textContent = "इस अकाउंट को Admin permission नहीं मिली है। Supabase profiles में role = admin जांचें।";
+  
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!db) {
+    $("loginMsg").textContent = "Supabase connection नहीं मिला। config.js जाँचें।";
+    return;
+  }
+
+  $("loginMsg").textContent = "Logging in...";
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) {
+      $("loginMsg").textContent = "Login Error: " + error.message;
       return;
     }
+
+    user = data.user;
+
+    const { data: profile, error: profileError } = await db
+      .from("profiles")
+      .select("role, full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      $("loginMsg").textContent =
+        "Profile Read Error: " + profileError.message;
+      return;
+    }
+
+    const role = String(profile?.role || "").trim().toLowerCase();
+
+    if (!profile || role !== "admin") {
+      $("loginMsg").textContent =
+        "Admin role नहीं मिला। मिला हुआ Role: " + (profile?.role || "No Profile");
+      return;
+    }
+
+    $("loginBox").hidden = true;
+    $("dashboard").hidden = false;
+    $("welcome").textContent =
+      `Welcome, ${profile.full_name || user.email}`;
+
+    await loadProducts();
+    await loadOrders();
+
+  } catch (err) {
+    $("loginMsg").textContent = "Error: " + err.message;
+  }
+});
+  
     $("loginBox").hidden = true; $("dashboard").hidden = false;
     $("welcome").textContent = `Welcome, ${profile.full_name || user.email}`;
     await loadProducts(); await loadOrders();

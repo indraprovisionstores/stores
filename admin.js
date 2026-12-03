@@ -24,7 +24,10 @@
   const money = (n) =>
     n == null || n === "" ? "" : Number(n).toFixed(2);
 
-  // LOGIN: Event हमेशा attach होगा
+  const productName = (p) =>
+    p.name_hi || p.name_en || "Unnamed Product";
+
+  // LOGIN
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -114,11 +117,13 @@
 
   // LOAD PRODUCTS
   async function loadProducts() {
+    $("productList").textContent = "Loading products...";
+
     const { data, error } = await db
       .from("products")
       .select("*")
       .order("category")
-      .order("name");
+      .order("name_en");
 
     if (error) {
       $("productList").textContent =
@@ -143,44 +148,73 @@
 
   // DISPLAY PRODUCTS
   function renderProducts() {
-    const q = $("search").value.toLowerCase();
+    const q = $("search").value.trim().toLowerCase();
     const cat = $("categoryFilter").value;
 
-    const rows = products.filter(p =>
-      (!cat || p.category === cat) &&
-      `${p.name} ${p.category}`.toLowerCase().includes(q)
-    );
+    const rows = products.filter(p => {
+      const searchableText = [
+        p.name_hi,
+        p.name_en,
+        p.category
+      ].join(" ").toLowerCase();
+
+      return (!cat || p.category === cat) &&
+        searchableText.includes(q);
+    });
 
     $("productList").innerHTML = rows.length
       ? rows.map(p => `
         <div class="product" data-id="${escapeHtml(p.id)}">
+
           <img src="${escapeHtml(
-            p.image_url || p.image ||
+            p.image_url ||
             "https://placehold.co/100x100?text=Product"
-          )}" alt="">
+          )}" alt="${escapeHtml(productName(p))}">
 
           <div>
-            <h3>${escapeHtml(p.name)}</h3>
-            <small>${escapeHtml(p.category)}</small>
+            <h3>${escapeHtml(productName(p))}</h3>
+
+            <small>
+              ${escapeHtml(p.name_en || "")}
+            </small>
+
             <br>
+
+            <small>
+              ${escapeHtml(p.category || "")}
+            </small>
+
+            <br>
+
             <label>Photo</label>
             <input class="photo" type="file" accept="image/*">
           </div>
 
           <div class="price">
             <label>Base Price (₹)</label>
-            <input class="rate" type="number"
-              min="0" step="0.01"
-              value="${p.price ?? ""}" placeholder="Rate">
+
+            <input class="rate"
+              type="number"
+              min="0"
+              step="0.01"
+              value="${p.price ?? ""}"
+              placeholder="Rate">
           </div>
 
           <div class="stock">
             <label>Stock</label>
-            <input class="qty" type="number"
-              min="0" value="${p.stock ?? 0}">
+
+            <input class="qty"
+              type="number"
+              min="0"
+              step="1"
+              value="${p.stock ?? 0}">
           </div>
 
-          <button type="button" class="save">Save</button>
+          <button type="button" class="save">
+            Save
+          </button>
+
         </div>
       `).join("")
       : '<div class="empty">No products found.</div>';
@@ -197,18 +231,38 @@
     const card = e.target.closest(".product");
     const id = card.dataset.id;
 
-    const price = card.querySelector(".rate").value;
-    const stock = card.querySelector(".qty").value;
+    const priceInput = card.querySelector(".rate").value;
+    const stockInput = card.querySelector(".qty").value;
+
+    const price = priceInput === "" ? null : Number(priceInput);
+    const stock = Number(stockInput);
+
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      alert("कृपया सही Price डालें।");
+      return;
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      alert("कृपया सही Stock डालें।");
+      return;
+    }
 
     const patch = {
-      price: price === "" ? null : Number(price),
-      stock: Number(stock)
+      price,
+      stock
     };
+
+    const saveButton = card.querySelector(".save");
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
 
     const { error } = await db
       .from("products")
       .update(patch)
       .eq("id", id);
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Save";
 
     if (error) {
       alert("Save Error: " + error.message);
@@ -216,6 +270,7 @@
     }
 
     const p = products.find(x => String(x.id) === String(id));
+
     if (p) Object.assign(p, patch);
 
     alert("Rate और Stock Save हो गया!");
@@ -229,8 +284,22 @@
 
     if (!file) return;
 
+    if (!file.type.startsWith("image/")) {
+      alert("कृपया Image File ही चुनें।");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image 5 MB से छोटी होनी चाहिए।");
+      e.target.value = "";
+      return;
+    }
+
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `${id}/${Date.now()}.${ext}`;
+
+    e.target.disabled = true;
 
     const { error: uploadError } = await db.storage
       .from("product-images")
@@ -240,6 +309,7 @@
       });
 
     if (uploadError) {
+      e.target.disabled = false;
       alert("Photo Upload Error: " + uploadError.message);
       return;
     }
@@ -253,20 +323,26 @@
       .update({ image_url: data.publicUrl })
       .eq("id", id);
 
+    e.target.disabled = false;
+
     if (error) {
       alert("Image Update Error: " + error.message);
       return;
     }
 
     const p = products.find(x => String(x.id) === String(id));
+
     if (p) p.image_url = data.publicUrl;
 
     card.querySelector("img").src = data.publicUrl;
+
     alert("Product Photo Update हो गई!");
   }
 
   // LOAD ORDERS
   async function loadOrders() {
+    $("ordersList").textContent = "Loading orders...";
+
     const { data, error } = await db
       .from("orders")
       .select("*")
@@ -282,9 +358,15 @@
     $("ordersList").innerHTML = (data || []).length
       ? data.map(o => `
         <article class="order">
+
           <div class="order-head">
-            <strong>Order #${escapeHtml(String(o.id).slice(0, 8))}</strong>
-            <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
+            <strong>
+              Order #${escapeHtml(String(o.id).slice(0, 8))}
+            </strong>
+
+            <span>
+              ₹${money(o.total_amount ?? o.total ?? 0)}
+            </span>
           </div>
 
           <p>
@@ -292,38 +374,64 @@
             · ${escapeHtml(o.phone || "")}
           </p>
 
-          <small>${escapeHtml(o.created_at || "")}</small>
-          <p>${escapeHtml(o.address || o.delivery_address || "")}</p>
+          <small>
+            ${escapeHtml(o.created_at || "")}
+          </small>
+
+          <p>
+            ${escapeHtml(o.address || o.delivery_address || "")}
+          </p>
 
           <label>Status</label>
-          <select class="order-status" data-id="${escapeHtml(o.id)}">
-            ${["pending", "confirmed", "preparing",
-              "out_for_delivery", "delivered", "cancelled"]
-              .map(s => `
-                <option value="${s}"
-                  ${(o.status || "pending") === s ? "selected" : ""}>
-                  ${s.replaceAll("_", " ")}
-                </option>
-              `).join("")}
+
+          <select class="order-status"
+            data-id="${escapeHtml(o.id)}">
+
+            ${[
+              "pending",
+              "confirmed",
+              "preparing",
+              "out_for_delivery",
+              "delivered",
+              "cancelled"
+            ].map(s => `
+              <option value="${s}"
+                ${(o.status || "pending") === s ? "selected" : ""}>
+                ${s.replaceAll("_", " ")}
+              </option>
+            `).join("")}
+
           </select>
+
         </article>
       `).join("")
       : '<div class="empty">अभी कोई Order नहीं है।</div>';
 
     document.querySelectorAll(".order-status").forEach(s => {
       s.addEventListener("change", async e => {
+        const select = e.target;
+        const previousValue = select.dataset.previous || "pending";
+
+        select.disabled = true;
+
         const { error } = await db
           .from("orders")
-          .update({ status: e.target.value })
-          .eq("id", e.target.dataset.id);
+          .update({ status: select.value })
+          .eq("id", select.dataset.id);
+
+        select.disabled = false;
 
         if (error) {
           alert("Order Error: " + error.message);
+          select.value = previousValue;
           return;
         }
 
+        select.dataset.previous = select.value;
         alert("Order Status Updated!");
       });
+
+      s.dataset.previous = s.value;
     });
   }
 
@@ -331,7 +439,9 @@
   $("search").addEventListener("input", renderProducts);
 
   $("categoryFilter").addEventListener(
-    "change", renderProducts
+    "change",
+    renderProducts
   );
 
 })();
+ 

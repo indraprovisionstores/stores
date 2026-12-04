@@ -178,7 +178,7 @@
 
             <small>${escapeHtml(p.name_en || "")}</small>
             <br>
-            <small>${escapeHtml(p.category || "")}</small>
+            <small>${escapeHtml(p.category || "")} · Unit: ${escapeHtml(p.unit || "PC")}</small>
             <br>
 
             <label>Photo</label>
@@ -186,7 +186,7 @@
           </div>
 
           <div class="price">
-            <label>Base Price (₹)</label>
+            <label>Base Price (₹ / ${escapeHtml(p.unit === "L" ? "Litre" : p.unit === "KG" ? "KG" : "PC")})</label>
             <input
               class="rate"
               type="number"

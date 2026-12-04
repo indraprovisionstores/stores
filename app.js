@@ -84,6 +84,8 @@ async function loadProducts() {
           image: p.image_url || local.image || "",
           sellingType: p.selling_type || local.sellingType || "piece",
           baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
+          baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
+          unit: p.unit || local.unit || "PC",
           description: local.description || "",
           descriptionEn: local.descriptionEn || ""
         };
@@ -225,6 +227,12 @@ function buildCategoryTiles() {
 function isWeightProduct(p) {
   return p.sellingType === "weight";
 }
+function isVolumeProduct(p) {
+  return p.sellingType === "volume";
+}
+function isMeasuredProduct(p) {
+  return isWeightProduct(p) || isVolumeProduct(p);
+}
 
 function packOptions(p) {
   return p.category === "Vegetables"
@@ -236,6 +244,27 @@ function packOptions(p) {
 
 function packLabel(g) {
   return g >= 1000 ? (g / 1000) + " kg" : g + " gm";
+}
+function volumeOptions() {
+  return [250, 500, 1000, 2000, 5000];
+}
+function volumeLabel(ml) {
+  return ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
+}
+function getVolumePrice(p, ml) {
+  const base = Number(p.price);
+  if (!Number.isFinite(base) || base <= 0) return null;
+  const baseMl = Number(p.baseUnitMl) || 1000;
+  return Math.round((base * ml / baseMl + Number.EPSILON) * 100) / 100;
+}
+function getMeasuredPrice(p, amount) {
+  return isVolumeProduct(p) ? getVolumePrice(p, amount) : getPackPrice(p, amount);
+}
+function measuredOptions(p) {
+  return isVolumeProduct(p) ? volumeOptions() : packOptions(p);
+}
+function measuredLabel(p, amount) {
+  return isVolumeProduct(p) ? volumeLabel(amount) : packLabel(amount);
 }
 
 function getPackPrice(p, grams) {
@@ -300,11 +329,13 @@ function renderProducts() {
     list.length + " " + tr("सामान", "items");
 
   $("#productGrid").innerHTML = list.map(p => {
-    const weight = isWeightProduct(p);
-    const defaultPack = weight ? Number(p.baseUnitGrams) : 0;
+    const measured = isMeasuredProduct(p);
+    const defaultPack = measured
+      ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams))
+      : 0;
 
-    const price = weight
-      ? getPackPrice(p, defaultPack)
+    const price = measured
+      ? getMeasuredPrice(p, defaultPack)
       : Number(p.price) > 0 ? Number(p.price) : null;
 
     const image = p.image || "https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store";
@@ -329,13 +360,13 @@ function renderProducts() {
           <p>${currentLang === "hi" ? p.description : p.descriptionEn}</p>
 
           ${
-            weight
+            measured
               ? `<label class="pack-label">
-                  ${tr("वजन चुनें", "Choose weight")}
+                  ${isVolumeProduct(p) ? tr("मात्रा चुनें", "Choose volume") : tr("वजन चुनें", "Choose weight")}
                   <select class="pack-select" id="pack-${p.id}">
-                    ${packOptions(p).map(g => `
+                    ${measuredOptions(p).map(g => `
                       <option value="${g}" ${g === defaultPack ? "selected" : ""}>
-                        ${packLabel(g)}
+                        ${measuredLabel(p, g)}
                       </option>
                     `).join("")}
                   </select>
@@ -356,12 +387,12 @@ function renderProducts() {
     `;
   }).join("") || "<p>इस खोज में कोई सामान नहीं मिला।</p>";
 
-  list.filter(isWeightProduct).forEach(p => {
+  list.filter(isMeasuredProduct).forEach(p => {
     const el = $("#pack-" + p.id);
 
     if (el) {
       el.addEventListener("change", () => {
-        const price = getPackPrice(p, Number(el.value));
+        const price = getMeasuredPrice(p, Number(el.value));
 
         $("#price-" + p.id).textContent =
           price ? money(price) : tr("कीमत जल्द जोड़ी जाएगी", "Price coming soon");
@@ -375,15 +406,15 @@ function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
 
-  const grams = isWeightProduct(p)
-    ? Number($("#pack-" + id)?.value || p.baseUnitGrams)
+  const amount = isMeasuredProduct(p)
+    ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams))
     : 0;
 
-  const key = id + (grams ? "|" + grams : "");
+  const key = id + (amount ? "|" + amount : "");
   const current = cart[key] || 0;
 
-  const stockLimit = isWeightProduct(p)
-    ? Math.floor((p.stock * 1000) / grams)
+  const stockLimit = isMeasuredProduct(p)
+    ? Math.floor((p.stock * 1000) / amount)
     : p.stock;
 
   if (current >= stockLimit) {
@@ -424,15 +455,15 @@ function calc() {
   const rows = cartEntries();
 
   const known = rows.every(x =>
-    isWeightProduct(x.p)
-      ? getPackPrice(x.p, x.grams) > 0
+    isMeasuredProduct(x.p)
+      ? getMeasuredPrice(x.p, x.grams) > 0
       : Number(x.p.price) > 0
   );
 
   const subtotal = rows.reduce((s, x) =>
     s + (
-      isWeightProduct(x.p)
-        ? (getPackPrice(x.p, x.grams) || 0)
+      isMeasuredProduct(x.p)
+        ? (getMeasuredPrice(x.p, x.grams) || 0)
         : (Number(x.p.price) || 0)
     ) * x.qty, 0
   );
@@ -464,8 +495,8 @@ function renderCart() {
 
   $("#cartItems").innerHTML = c.rows.length
     ? c.rows.map(({p, qty, grams, key}) => {
-        const unitPrice = isWeightProduct(p)
-          ? getPackPrice(p, grams)
+        const unitPrice = isMeasuredProduct(p)
+          ? getMeasuredPrice(p, grams)
           : Number(p.price);
 
         return `
@@ -474,7 +505,7 @@ function renderCart() {
             <div class="item-name">
               ${currentLang === "hi" ? p.nameHi : p.name}
               <small>
-                ${grams ? packLabel(grams) : "1 PC"} ·
+                ${grams ? measuredLabel(p, grams) : "1 PC"} ·
                 ${unitPrice ? money(unitPrice) : "Price to be confirmed"}
               </small>
             </div>
@@ -540,11 +571,11 @@ function placeOrder() {
   const pay = document.querySelector('input[name="payment"]:checked').value;
 
   const lines = c.rows.map(x => {
-    const unitPrice = isWeightProduct(x.p)
-      ? getPackPrice(x.p, x.grams)
+    const unitPrice = isMeasuredProduct(x.p)
+      ? getMeasuredPrice(x.p, x.grams)
       : Number(x.p.price);
 
-    const unit = x.grams ? packLabel(x.grams) : "1 PC";
+    const unit = x.grams ? measuredLabel(x.p, x.grams) : "1 PC";
 
     return `• ${currentLang === "hi" ? x.p.nameHi : x.p.name} (${unit}) × ${x.qty} — ${unitPrice ? money(unitPrice * x.qty) : "Price pending"}`;
   }).join("\n");

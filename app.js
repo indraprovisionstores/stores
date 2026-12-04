@@ -271,17 +271,15 @@ function isMeasuredProduct(p) {
 
 function packOptions(p) {
   return p.category === "Vegetables"
-    ? [250, 500, 1000, 2000, 5000, 10000]
-    : p.category === "Fruits"
-      ? [500, 1000, 2000, 5000]
-      : [250, 500, 1000, 2000, 5000];
+    ? [500, 1000, 2000, 5000, 10000]
+    : [500, 1000, 2000, 5000];
 }
 
 function packLabel(g) {
   return g >= 1000 ? (g / 1000) + " kg" : g + " gm";
 }
 function volumeOptions() {
-  return [250, 500, 1000, 2000, 5000];
+  return [500, 1000, 2000, 5000];
 }
 function volumeLabel(ml) {
   return ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
@@ -382,9 +380,6 @@ function renderProducts() {
             src="${image}"
             alt="${p.name}"
             onerror="this.onerror=null;this.src='https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store'">
-          <span class="stock-tag">
-            ${tr("स्टॉक", "In Stock")}: ${p.stock}
-          </span>
         </div>
 
         <div class="product-info">

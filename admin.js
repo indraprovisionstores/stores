@@ -241,13 +241,17 @@
           </div>
 
           <div class="stock">
-            <label>Stock</label>
+            <label>Stock (आपके पास कितने हैं)</label>
             <input
               class="qty"
               type="number"
               min="0"
               step="1"
               value="${p.stock ?? 0}">
+            <label class="visibility-toggle">
+              <input class="visible-on-site" type="checkbox" ${p.is_active !== false ? "checked" : ""}>
+              वेबसाइट पर दिखाएँ
+            </label>
           </div>
 
           <button type="button" class="save">Save</button>
@@ -273,6 +277,7 @@
 
     const price = priceInput === "" ? null : Number(priceInput);
     const stock = Number(stockInput);
+    const is_active = card.querySelector(".visible-on-site").checked;
 
     if (price !== null && (!Number.isFinite(price) || price < 0)) {
       alert("कृपया सही Price डालें।");
@@ -286,7 +291,8 @@
 
     const patch = {
       price,
-      stock
+      stock,
+      is_active
     };
 
     const button = card.querySelector(".save");
@@ -309,7 +315,7 @@
     const p = products.find(x => String(x.id) === String(id));
     if (p) Object.assign(p, patch);
 
-    alert("Rate और Stock Save हो गया!");
+    alert("Rate, Stock और Website Visibility Save हो गई!");
   }
 
   // UPLOAD PRODUCT PHOTO

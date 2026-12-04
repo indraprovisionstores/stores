@@ -5,6 +5,7 @@ let cart = {};
 let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
+let acceptingOrders = true;
 
 const whatsappNumber = "918733042025";
 const upiId = "8733042025@kotakbank";
@@ -35,6 +36,38 @@ function connectSupabase() {
   );
 
   return true;
+}
+
+
+/* STORE ORDER STATUS */
+async function loadStoreStatus() {
+  if (!connectSupabase()) return;
+  const { data, error } = await supabaseClient
+    .from("store_controls")
+    .select("accepting_orders")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) { console.warn("Store status unavailable:", error.message); return; }
+  applyStoreStatus(data?.accepting_orders !== false);
+  supabaseClient
+    .channel("store-order-status")
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "store_controls", filter: "id=eq.1" }, payload => {
+      applyStoreStatus(payload.new?.accepting_orders !== false);
+    })
+    .subscribe();
+}
+
+function applyStoreStatus(isOpen) {
+  acceptingOrders = isOpen;
+  const notice = $("#storeNotice");
+  if (notice) notice.hidden = acceptingOrders;
+  const orderButton = $("#placeOrder");
+  if (orderButton) {
+    orderButton.disabled = !acceptingOrders;
+    orderButton.textContent = acceptingOrders
+      ? tr("WhatsApp पर Order भेजें ↗", "Send Order on WhatsApp ↗")
+      : tr("अभी Orders बंद हैं", "Orders Temporarily Closed");
+  }
 }
 
 /* LOAD PRODUCTS FROM SUPABASE */
@@ -143,6 +176,7 @@ const categoryHindi = {
   "Fruits": "फल",
   "Tropical & Regional Fruits": "ट्रॉपिकल और क्षेत्रीय फल",
   "Berries & Dry Fruits": "बेरीज़ और ड्राई फ्रूट्स",
+  "Dry Fruits": "ड्राई फ्रूट्स",
   "Grocery Items": "किराना सामान",
   "Daily Essentials & Grocery": "रोज़मर्रा का किराना",
   "Snacks & Beverages": "स्नैक्स और पेय पदार्थ",
@@ -167,6 +201,7 @@ const categoryHindi = {
 const categoryGroups = [
   {key:"Vegetables", label:"Vegetables", hi:"सब्ज़ियाँ", icon:"🥬", source:["Vegetables","Flower Vegetables & Beans"]},
   {key:"Fruits", label:"Fruits", hi:"फल", icon:"🍎", source:["Fruits","Tropical & Regional Fruits","Berries & Dry Fruits"]},
+  {key:"Dry Fruits", label:"Dry Fruits", hi:"ड्राई फ्रूट्स", icon:"🥜", source:["Dry Fruits"]},
   {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery"]},
   {key:"Electrical", label:"Electrical", hi:"इलेक्ट्रिकल सामान", icon:"🔌", source:["Electrical","Electrical – Switches, Sockets & Holders","Electrical – Wiring, Conduit & Boxes","Electrical – Protection & Connection Parts","Electrical – Basic Testing & Fitting Tools"]},
   {key:"Basic OTC & First Aid", label:"Basic OTC & First Aid", hi:"बेसिक OTC और फर्स्ट एड", icon:"🩹", source:["Basic OTC & First Aid"]},
@@ -544,6 +579,10 @@ function closeCart() {
 
 /* WHATSAPP ORDER */
 function placeOrder() {
+  if (!acceptingOrders) {
+    alert("Temporarily Not Accepting Orders. Please try again after some time.");
+    return;
+  }
   const c = calc();
 
   if (!c.rows.length) {
@@ -644,5 +683,6 @@ $("#year").textContent = new Date().getFullYear();
 
 /* START STORE */
 applyLanguage();
+loadStoreStatus();
 loadProducts();
  

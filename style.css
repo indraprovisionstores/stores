@@ -111,3 +111,5 @@ footer{background:#202027;border-top:1px solid #383842}
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .product-image{height:132px}
 }
+
+.store-notice{margin:10px auto;padding:14px 18px;max-width:1200px;border:1px solid #d97706;border-radius:12px;background:#fff4df;color:#6b3500;line-height:1.45}.store-notice strong{display:block;font-size:18px;margin-bottom:6px}.store-notice p{margin:4px 0}.store-notice[hidden]{display:none}

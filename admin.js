@@ -88,6 +88,7 @@
 
       await loadProducts();
       await loadOrders();
+      await loadStoreControl();
 
     } catch (err) {
       $("loginMsg").textContent = "Error: " + err.message;
@@ -113,6 +114,49 @@
       $("ordersTab").hidden =
         btn.dataset.tab !== "orders";
     });
+  });
+
+  // STORE ORDER CONTROL
+  let acceptingOrders = true;
+
+  async function loadStoreControl() {
+    const { data, error } = await db
+      .from("store_controls")
+      .select("accepting_orders")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) {
+      $("storeControlMsg").textContent = "Store control error: " + error.message;
+      return;
+    }
+    acceptingOrders = data?.accepting_orders !== false;
+    renderStoreControl();
+  }
+
+  function renderStoreControl() {
+    $("storeStatusText").textContent = acceptingOrders
+      ? "Orders are currently ON. Customers can place orders."
+      : "Orders are OFF. Customers can browse products but cannot checkout.";
+    $("toggleOrdersBtn").textContent = acceptingOrders ? "Turn OFF Orders" : "Turn ON Orders";
+    $("toggleOrdersBtn").className = acceptingOrders ? "" : "secondary";
+  }
+
+  $("toggleOrdersBtn").addEventListener("click", async () => {
+    const next = !acceptingOrders;
+    $("toggleOrdersBtn").disabled = true;
+    $("storeControlMsg").textContent = "Saving...";
+    const { error } = await db
+      .from("store_controls")
+      .update({ accepting_orders: next, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    $("toggleOrdersBtn").disabled = false;
+    if (error) {
+      $("storeControlMsg").textContent = "Update failed: " + error.message;
+      return;
+    }
+    acceptingOrders = next;
+    renderStoreControl();
+    $("storeControlMsg").textContent = "Store order status updated successfully.";
   });
 
   // LOAD PRODUCTS

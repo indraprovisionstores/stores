@@ -37,67 +37,70 @@ function connectSupabase() {
   return true;
 }
 
-/* LOAD PRODUCTS: merge Supabase admin data with the 150-item photo catalogue */
+/* LOAD PRODUCTS FROM SUPABASE */
 async function loadProducts() {
-  $("#productGrid").innerHTML = "<p>Loading products...</p>";
+  $("#productGrid").innerHTML = "<p>Loading products... सामान लोड हो रहा है...</p>";
 
-  const localProducts = Array.isArray(window.INDRA_PRODUCTS)
-    ? window.INDRA_PRODUCTS
-    : [];
-
-  const normalize = value => String(value || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-
-  const localByName = new Map(localProducts.map(p => [normalize(p.name), p]));
+  const localProducts = Array.isArray(window.INDRA_PRODUCTS) ? window.INDRA_PRODUCTS : [];
+  const norm = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const localMap = new Map(localProducts.map(p => [norm(p.name), p]));
 
   if (!connectSupabase()) {
-    products = localProducts.map(p => ({...p, id:String(p.id)}));
-    buildCategoryTiles();
-    renderProducts();
-    renderCart();
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .order("name_en");
-
-  if (error) {
-    console.error("Supabase products error:", error);
-    products = localProducts.map(p => ({...p, id:String(p.id)}));
+    products = localProducts.map(p => ({
+      ...p,
+      id: String(p.id),
+      originalCategory: p.category || "Other",
+      category: canonicalCategory(p.category || "Other")
+    }));
   } else {
-    const databaseProducts = (data || []).map(p => {
-      const name = p.name_en || p.name_hi || "Product";
-      const local = localByName.get(normalize(name)) || {};
-      return {
-        ...local,
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("is_active", true)
+      .order("name_en");
+
+    if (error) {
+      console.error("Supabase products error:", error);
+      products = localProducts.map(p => ({
+        ...p,
         id: String(p.id),
-        name,
-        nameHi: p.name_hi || local.nameHi || name,
-        category: p.category || local.category || "Other",
-        price: p.price === null || p.price === undefined
-          ? (local.price ?? null)
-          : Number(p.price),
-        stock: Number(p.stock ?? local.stock ?? 0),
-        image: p.image_url || local.image || "",
-        sellingType: p.selling_type || local.sellingType || "piece",
-        baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
-        description: local.description || "",
-        descriptionEn: local.descriptionEn || ""
-      };
-    });
+        originalCategory: p.category || "Other",
+        category: canonicalCategory(p.category || "Other")
+      }));
+    } else {
+      const dbProducts = (data || []).map(p => {
+        const name = p.name_en || p.name_hi || "Product";
+        const local = localMap.get(norm(name)) || {};
+        const originalCategory = p.category || local.category || "Other";
+        return {
+          ...local,
+          id: String(p.id),
+          name,
+          nameHi: p.name_hi || local.nameHi || name,
+          originalCategory,
+          category: canonicalCategory(originalCategory),
+          price: p.price === null || p.price === undefined ? (local.price ?? null) : Number(p.price),
+          stock: Number(p.stock ?? local.stock ?? 0),
+          image: p.image_url || local.image || "",
+          sellingType: p.selling_type || local.sellingType || "piece",
+          baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
+          description: local.description || "",
+          descriptionEn: local.descriptionEn || ""
+        };
+      });
 
-    // Keep the complete 150-product catalogue visible even if a few rows
-    // have not yet been inserted into Supabase. Matching rows use admin data.
-    const dbNames = new Set(databaseProducts.map(p => normalize(p.name)));
-    const missingLocal = localProducts
-      .filter(p => !dbNames.has(normalize(p.name)))
-      .map(p => ({...p, id:String(p.id)}));
+      const dbNames = new Set(dbProducts.map(p => norm(p.name)));
+      const missingLocal = localProducts
+        .filter(p => !dbNames.has(norm(p.name)))
+        .map(p => ({
+          ...p,
+          id: String(p.id),
+          originalCategory: p.category || "Other",
+          category: canonicalCategory(p.category || "Other")
+        }));
 
-    products = [...databaseProducts, ...missingLocal];
+      products = [...dbProducts, ...missingLocal];
+    }
   }
 
   buildCategoryTiles();
@@ -158,123 +161,62 @@ const categoryHindi = {
   "Electrical": "इलेक्ट्रिकल सामान"
 };
 
-const browseSections = [
-  {title:"Grocery & Kitchen", hi:"किराना और किचन", cards:[
-    ["vegfruit","Vegetables & Fruits","सब्ज़ियाँ और फल",["Vegetables","Flower Vegetables & Beans","Fruits","Tropical & Regional Fruits","Berries & Dry Fruits"],["apple","tomato","banana"]],
-    ["atta","Atta, Rice & Dal","आटा, चावल और दाल",["Grocery Items"],["rice","atta","toor dal"]],
-    ["oil","Oil, Ghee & Masala","तेल, घी और मसाले",["Daily Essentials & Grocery","Grocery Items"],["oil","ghee","masala"]],
-    ["dairy","Dairy & Bread","डेयरी और ब्रेड",["Dairy & Bakery"],["milk","bread","butter"]],
-    ["bakery","Bakery & Biscuits","बेकरी और बिस्किट",["Dairy & Bakery","Grocery Items","Snacks & Beverages"],["biscuits","bread"]],
-    ["dryfruit","Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल",["Berries & Dry Fruits"],["almond","cashew","raisins"]],
-    ["plant","Plant Based Meat","प्लांट बेस्ड फूड",[],["mushroom","beans"]],
-    ["kitchen","Kitchenware & Appliances","किचनवेयर और उपकरण",[],["kitchen","appliance"]]
-  ]},
-  {title:"Snacks & Drinks",hi:"स्नैक्स और ड्रिंक्स",cards:[
-    ["chips","Chips & Namkeen","चिप्स और नमकीन",["Snacks & Beverages"],["chips","namkeen"]],
-    ["sweets","Sweets & Chocolates","मिठाई और चॉकलेट",["Snacks & Beverages"],["chocolate"]],
-    ["drinks","Drinks & Juices","ड्रिंक्स और जूस",["Snacks & Beverages"],["cold drink","juice"]],
-    ["tea","Tea, Coffee & More","चाय, कॉफी और अन्य",["Grocery Items","Snacks & Beverages"],["tea","coffee"]],
-    ["instant","Instant Food","इंस्टेंट फूड",["Snacks & Beverages"],["noodles"]],
-    ["sauce","Sauces & Spreads","सॉस और स्प्रेड",[],["sauce","spread"]],
-    ["paan","Paan Corner","पान कॉर्नर",[],["paan"]],
-    ["icecream","Ice Creams","आइसक्रीम",["Snacks & Beverages"],["ice cream"]]
-  ]},
-  {title:"Beauty & Personal Care",hi:"ब्यूटी और पर्सनल केयर",cards:[
-    ["bath","Bath & Body","नहाना और बॉडी",["Personal Care"],["soap"]],
-    ["hair","Hair","बालों की देखभाल",["Personal Care"],["shampoo"]],
-    ["skin","Skin & Face","स्किन और फेस",["Personal Care"],["skin care"]],
-    ["cosmetics","Beauty & Cosmetics","ब्यूटी और कॉस्मेटिक्स",["Personal Care"],["makeup"]],
-    ["feminine","Feminine Hygiene","महिला स्वच्छता",["Personal Care"],["sanitary"]],
-    ["baby","Baby Care","बेबी केयर",["Personal Care"],["diaper","baby"]],
-    ["health","Health & Pharma","हेल्थ और फार्मा",["Basic OTC & First Aid"],["bandage","thermometer","pain relief","cough"]],
-    ["wellness","Sexual Wellness","सेक्सुअल वेलनेस",[],["wellness"]]
-  ]},
-  {title:"Household Essentials",hi:"घर की ज़रूरतें",cards:[
-    ["home","Home & Lifestyle","होम और लाइफस्टाइल",["Home Care & Cleaning"],["floor cleaner"]],
-    ["clean","Cleaners & Repellents","क्लीनर और रिपेलेंट",["Home Care & Cleaning"],["detergent","dishwash","cleaner"]],
-    ["electronics","Electronics","इलेक्ट्रॉनिक्स",["Small Electronics"],["battery","earphones","usb"]],
-    ["stationery","Stationery & Games","स्टेशनरी और गेम्स",["Puja & Stationery"],["notebook","pen","puja"]]
-  ]},
-  {title:"Stores in Spotlight",hi:"खास स्टोर",cards:[
-    ["spotice","Ice Cream Store","आइसक्रीम स्टोर",["Snacks & Beverages"],["ice cream"]],
-    ["travel","Travel Store","ट्रैवल स्टोर",[],["travel"]],
-    ["hobby","Hobby Store","हॉबी स्टोर",[],["hobby"]],
-    ["sports","Sports Store","स्पोर्ट्स स्टोर",[],["sports"]]
-  ]},
-  {title:"Picks for Your Lifestyle",hi:"आपकी लाइफस्टाइल के लिए",cards:[
-    ["spiritual","Spiritual Needs","पूजा सामग्री",["Puja & Stationery"],["puja"]],
-    ["pet","Pet Store","पेट स्टोर",[],["pet"]],
-    ["fashion","Fashion Basics","फैशन",[],["fashion"]],
-    ["toy","Toy Store","टॉय स्टोर",["Puja & Stationery"],["game"]],
-    ["books","Book Store","बुक स्टोर",["Puja & Stationery"],["notebook"]],
-    ["pharma","Pharma Store","फार्मा स्टोर",["Basic OTC & First Aid"],["bandage","thermometer"]],
-    ["gifts","E-Gifts Store","ई-गिफ्ट स्टोर",[],["gift"]],
-    ["jewellery","Jewellery Store","ज्वेलरी स्टोर",[],["jewellery"]]
-  ]}
+/* MAIN CATEGORY GROUPING: related subcategories are shown together */
+const categoryGroups = [
+  {key:"Vegetables", label:"Vegetables", hi:"सब्ज़ियाँ", icon:"🥬", source:["Vegetables","Flower Vegetables & Beans"]},
+  {key:"Fruits", label:"Fruits", hi:"फल", icon:"🍎", source:["Fruits","Tropical & Regional Fruits","Berries & Dry Fruits"]},
+  {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery"]},
+  {key:"Electrical", label:"Electrical", hi:"इलेक्ट्रिकल सामान", icon:"🔌", source:["Electrical","Electrical – Switches, Sockets & Holders","Electrical – Wiring, Conduit & Boxes","Electrical – Protection & Connection Parts","Electrical – Basic Testing & Fitting Tools"]},
+  {key:"Basic OTC & First Aid", label:"Basic OTC & First Aid", hi:"बेसिक OTC और फर्स्ट एड", icon:"🩹", source:["Basic OTC & First Aid"]},
+  {key:"Grocery", label:"Grocery", hi:"किराना", icon:"🛒", source:["Grocery","Grocery Items","Daily Essentials & Grocery"]},
+  {key:"Personal Care", label:"Personal Care", hi:"पर्सनल केयर", icon:"🧴", source:["Personal Care"]},
+  {key:"Small Electronics", label:"Small Electronics", hi:"स्मॉल इलेक्ट्रॉनिक्स", icon:"🔋", source:["Small Electronics"]},
+  {key:"Mobile Accessories", label:"Mobile Accessories", hi:"मोबाइल एक्सेसरीज़", icon:"📱", source:["Mobile Accessories","Mobile Accessories – Charging & Power","Mobile Accessories – Protection & Grip","Mobile Accessories – Audio","Mobile Accessories – Camera, Stand & Storage"]},
+  {key:"Snacks & Beverages", label:"Snacks & Beverages", hi:"स्नैक्स और बेवरेज", icon:"🍪", source:["Snacks & Beverages"]},
+  {key:"Home Care & Cleaning", label:"Home Care & Cleaning", hi:"होम केयर और क्लीनिंग", icon:"🧹", source:["Home Care & Cleaning"]},
+  {key:"Puja & Stationery", label:"Puja & Stationery", hi:"पूजा और स्टेशनरी", icon:"📚", source:["Puja & Stationery"]}
 ];
 
-function cardProducts(card) {
-  return products.filter(p => {
-    const catMatch = card[3].includes(p.category);
-    const hay = (p.name + " " + p.nameHi + " " + p.category).toLowerCase();
-    const wordMatch = card[4].some(word => hay.includes(word));
-    return catMatch || wordMatch;
-  });
+function canonicalCategory(raw) {
+  const found = categoryGroups.find(group => group.source.includes(raw));
+  return found ? found.key : (raw || "Other");
 }
-
-function categoryCardImage(card) {
-  const found = cardProducts(card).find(p => p.image);
-  return found ? found.image : "https://placehold.co/500x400/25252d/ffffff?text=Coming+Soon";
+function categoryGroupFor(key) {
+  return categoryGroups.find(group => group.key === key);
+}
+function categoryImage(group) {
+  const p = products.find(item => group.source.includes(item.originalCategory || item.category) && item.image);
+  return p ? p.image : "https://placehold.co/500x360/292932/ffffff?text=" + encodeURIComponent(group.label);
 }
 
 function categoryLabel(cat) {
+  const group = categoryGroupFor(cat);
+  if (group) return currentLang === "hi" ? group.hi : group.label;
   return currentLang === "hi" ? (categoryHindi[cat] || cat) : cat;
 }
 
 function buildCategoryTiles() {
   const host = $("#categoryGrid");
-  host.classList.add("visual-category-sections");
+  const groups = categoryGroups;
   host.innerHTML = `
-    <button class="browse-all-btn" id="browseAllProducts">
-      🛍️ ${tr("सभी 150 सामान देखें","View all products")}
+    <button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All">
+      <span>🛍️</span><b>${tr("सभी सामान","All")}</b>
     </button>
-  ` + browseSections.map(section => `
-    <section class="browse-section">
-      <h3>${currentLang === "hi" ? section.hi : section.title}</h3>
-      <div class="browse-grid">
-        ${section.cards.map(card => {
-          const count = cardProducts(card).length;
-          return `
-            <button class="browse-card ${activeCategory === card[0] ? "active" : ""}"
-              data-browse="${card[0]}">
-              <img loading="lazy" src="${categoryCardImage(card)}"
-                alt="${currentLang === "hi" ? card[2] : card[1]}"
-                onerror="this.onerror=null;this.src='https://placehold.co/500x400/25252d/ffffff?text=Indra+Store'">
-              <b>${currentLang === "hi" ? card[2] : card[1]}</b>
-              <small>${count ? count + " " + tr("सामान","items") : tr("जल्द आ रहा है","Coming soon")}</small>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </section>
+  ` + groups.map(group => `
+    <button class="category-tile category-photo-tile ${activeCategory === group.key ? "active" : ""}"
+      data-category="${group.key}">
+      <img loading="lazy" src="${categoryImage(group)}" alt="${group.label}"
+        onerror="this.onerror=null;this.src='https://placehold.co/500x360/292932/ffffff?text=Category'">
+      <b>${currentLang === "hi" ? group.hi : group.label}</b>
+    </button>
   `).join("");
 
-  const allButton = $("#browseAllProducts");
-  if (allButton) allButton.addEventListener("click", () => {
-    activeCategory = "All";
-    renderProducts();
-    host.querySelectorAll(".browse-card").forEach(card => card.classList.remove("active"));
-    document.querySelector(".products-section").scrollIntoView({behavior:"smooth"});
-  });
-
-  host.querySelectorAll(".browse-card").forEach(button => {
+  host.querySelectorAll(".category-tile").forEach(button => {
     button.addEventListener("click", () => {
-      activeCategory = button.dataset.browse;
+      activeCategory = button.dataset.category;
+      buildCategoryTiles();
       renderProducts();
-      host.querySelectorAll(".browse-card").forEach(card =>
-        card.classList.toggle("active", card.dataset.browse === activeCategory)
-      );
-      document.querySelector(".products-section").scrollIntoView({behavior:"smooth"});
+      document.querySelector(".products-section")?.scrollIntoView({behavior:"smooth"});
     });
   });
 }
@@ -285,12 +227,11 @@ function isWeightProduct(p) {
 }
 
 function packOptions(p) {
-  return (
-    p.category === "Vegetables" ||
-    p.category === "Flower Vegetables & Beans"
-  )
+  return p.category === "Vegetables"
     ? [250, 500, 1000, 2000, 5000, 10000]
-    : [500, 1000, 2000, 5000];
+    : p.category === "Fruits"
+      ? [500, 1000, 2000, 5000]
+      : [250, 500, 1000, 2000, 5000];
 }
 
 function packLabel(g) {
@@ -307,15 +248,14 @@ function getPackPrice(p, grams) {
   let value = base * grams / baseGrams;
 
   if (
-    (p.category === "Vegetables" ||
-     p.category === "Flower Vegetables & Beans") &&
+    p.category === "Vegetables" &&
     grams === 10000
   ) {
     value *= 0.90;
   }
 
   if (
-    ["Fruits", "Tropical & Regional Fruits", "Berries & Dry Fruits"].includes(p.category) &&
+    p.category === "Fruits" &&
     grams === 5000
   ) {
     value *= 0.95;
@@ -336,23 +276,25 @@ function renderProducts() {
 
   const q = $("#searchInput").value.trim().toLowerCase();
 
-  const selectedCard = browseSections.flatMap(section => section.cards)
-    .find(card => card[0] === activeCategory);
+  const list = products.filter(p =>
+    (activeCategory === "All" || p.category === activeCategory) &&
+    (
+      !q ||
+      (
+        p.name + " " +
+        p.nameHi + " " +
+        p.category + " " +
+        p.originalCategory + " " +
+        p.description + " " +
+        p.descriptionEn
+      ).toLowerCase().includes(q)
+    )
+  );
 
-  const list = products.filter(p => {
-    const selectedMatch = !selectedCard || cardProducts(selectedCard).some(item => item.id === p.id);
-    const searchMatch = !q || (
-      p.name + " " + p.nameHi + " " + p.category + " " +
-      p.description + " " + p.descriptionEn
-    ).toLowerCase().includes(q);
-    return (activeCategory === "All" || selectedMatch) && searchMatch;
-  });
-
-  const activeCard = browseSections.flatMap(section => section.cards)
-    .find(card => card[0] === activeCategory);
-  $("#productHeading").textContent = activeCard
-    ? (currentLang === "hi" ? activeCard[2] : activeCard[1])
-    : tr("All Products", "All Products");
+  $("#productHeading").textContent =
+    activeCategory === "All"
+      ? tr("All Products", "All Products")
+      : categoryLabel(activeCategory);
 
   $("#resultCount").textContent =
     list.length + " " + tr("सामान", "items");

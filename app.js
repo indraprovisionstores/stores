@@ -94,7 +94,7 @@ async function loadProducts() {
   const localMap = new Map(localProducts.map(p => [norm(p.name), p]));
 
   if (!connectSupabase()) {
-    products = localProducts.filter(p => !String(p.category || "").startsWith("Electrical") && !String(p.category || "").startsWith("Mobile Accessories") && !["Small Electronics", "Basic OTC & First Aid"].includes(p.category)).map(p => ({
+    products = localProducts.map(p => ({
       ...p,
       id: String(p.id),
       originalCategory: p.category || "Other",
@@ -116,8 +116,7 @@ async function loadProducts() {
         category: canonicalCategory(p.category || "Other")
       }));
     } else {
-      const hiddenCategories = new Set(["Electrical", "Small Electronics", "Basic OTC & First Aid"]);
-      const dbProducts = (data || []).filter(p => !String(p.category || "").startsWith("Electrical") && !hiddenCategories.has(p.category) && !String(p.category || "").startsWith("Mobile Accessories")).map(p => {
+      const dbProducts = (data || []).map(p => {
         const name = p.name_en || p.name_hi || "Product";
         const local = localMap.get(norm(name)) || {};
         const originalCategory = p.category || local.category || "Other";
@@ -145,7 +144,7 @@ async function loadProducts() {
 
       const dbNames = new Set(dbProducts.map(p => norm(p.name)));
       const missingLocal = localProducts
-        .filter(p => !dbNames.has(norm(p.name)) && !String(p.category || "").startsWith("Electrical") && !String(p.category || "").startsWith("Mobile Accessories") && !["Small Electronics", "Basic OTC & First Aid"].includes(p.category))
+        .filter(p => !dbNames.has(norm(p.name)))
         .map(p => ({
           ...p,
           id: String(p.id),
@@ -218,15 +217,25 @@ const categoryHindi = {
 
 /* MAIN CATEGORY GROUPING: related subcategories are shown together */
 const categoryGroups = [
-  {key:"Vegetables", label:"Vegetables", hi:"सब्ज़ियाँ", icon:"🥬", source:["Vegetables","Flower Vegetables & Beans"]},
-  {key:"Fruits", label:"Fruits", hi:"फल", icon:"🍎", source:["Fruits","Tropical & Regional Fruits","Berries & Dry Fruits"]},
-  {key:"Dry Fruits", label:"Dry Fruits", hi:"ड्राई फ्रूट्स", icon:"🥜", source:["Dry Fruits"]},
-  {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery"]},
-  {key:"Grocery", label:"Grocery", hi:"किराना", icon:"🛒", source:["Grocery","Grocery Items","Daily Essentials & Grocery"]},
-  {key:"Personal Care", label:"Personal Care", hi:"पर्सनल केयर", icon:"🧴", source:["Personal Care"]},
-  {key:"Snacks & Beverages", label:"Snacks & Beverages", hi:"स्नैक्स और बेवरेज", icon:"🍪", source:["Snacks & Beverages"]},
-  {key:"Home Care & Cleaning", label:"Home Care & Cleaning", hi:"होम केयर और क्लीनिंग", icon:"🧹", source:["Home Care & Cleaning"]},
-  {key:"Puja & Stationery", label:"Puja & Stationery", hi:"पूजा और स्टेशनरी", icon:"📚", source:["Puja & Stationery"]}
+  {key:"Fresh Produce", label:"Fruits & Vegetables", hi:"फल और सब्ज़ियाँ", icon:"🥬", source:["Vegetables","Flower Vegetables & Beans","Fruits","Tropical & Regional Fruits"]},
+  {key:"Grocery & Staples", label:"Grocery & Staples", hi:"किराना और राशन", icon:"🌾", source:["Grocery","Grocery Items","Daily Essentials & Grocery","Grocery & Staples","Staples"]},
+  {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery","Dairy Products","Bakery"]},
+  {key:"Snacks & Beverages", label:"Snacks & Beverages", hi:"स्नैक्स और पेय", icon:"🍪", source:["Snacks & Beverages","Beverages"]},
+  {key:"Dry Fruits & Nuts", label:"Dry Fruits & Nuts", hi:"ड्राई फ्रूट्स और नट्स", icon:"🥜", source:["Dry Fruits","Berries & Dry Fruits","Dry Fruits & Nuts"]},
+  {key:"Personal Care & Beauty", label:"Personal Care & Beauty", hi:"पर्सनल केयर और ब्यूटी", icon:"🧴", source:["Personal Care","Personal Care & Beauty","Beauty & Cosmetics","Cosmetics","Oral Care"]},
+  {key:"Baby Care", label:"Baby Care", hi:"बेबी केयर", icon:"🍼", source:["Baby Care","Baby & Kids Care"]},
+  {key:"Home & Kitchen", label:"Home & Kitchen", hi:"होम और किचन", icon:"🍳", source:["Home & Kitchen","Kitchen & Dining","Cookware","Storage & Organization"]},
+  {key:"Home Care & Cleaning", label:"Home Care & Cleaning", hi:"होम केयर और सफ़ाई", icon:"🧹", source:["Home Care & Cleaning","Cleaning Supplies","Household Essentials"]},
+  {key:"Pooja Essentials", label:"Pooja Essentials", hi:"पूजा सामग्री", icon:"🪔", source:["Puja & Stationery","Pooja Essentials"]},
+  {key:"Electronics & Appliances", label:"Electronics & Appliances", hi:"इलेक्ट्रॉनिक्स और अप्लायंसेज़", icon:"📺", source:["Electronics & Appliances","Electronics","Large Appliances","Small Appliances"]},
+  {key:"Mobiles & Accessories", label:"Mobiles & Accessories", hi:"मोबाइल और एक्सेसरीज़", icon:"📱", source:["Small Electronics","Mobile Accessories – Charging & Power","Mobile Accessories – Protection & Grip","Mobile Accessories – Audio","Mobile Accessories – Camera, Stand & Storage","Mobiles & Accessories"]},
+  {key:"Fashion & Footwear", label:"Fashion & Footwear", hi:"फैशन और फुटवियर", icon:"👟", source:["Fashion & Lifestyle","Fashion","Men's Clothing","Women's Clothing","Kids Clothing","Footwear"]},
+  {key:"Bags & Luggage", label:"Bags & Luggage", hi:"बैग और लगेज", icon:"🎒", source:["Bags & Luggage","Bags"]},
+  {key:"Books & Stationery", label:"Books & Stationery", hi:"किताबें और स्टेशनरी", icon:"📚", source:["Books & Stationery","Stationery","Books"]},
+  {key:"Furniture & Decor", label:"Furniture & Decor", hi:"फर्नीचर और डेकोर", icon:"🛋️", source:["Furniture & Decor","Furniture","Home Decor"]},
+  {key:"Health & Wellness", label:"Health & Wellness", hi:"हेल्थ और वेलनेस", icon:"🩹", source:["Basic OTC & First Aid","Health & Wellness","Personal Hygiene"]},
+  {key:"Pet Supplies", label:"Pet Supplies", hi:"पालतू जानवरों का सामान", icon:"🐾", source:["Pet Supplies","Pet Care"]},
+  {key:"Electrical", label:"Electrical", hi:"इलेक्ट्रिकल सामान", icon:"💡", source:["Electrical","Electrical – Switches, Sockets & Holders","Electrical – Wiring, Conduit & Boxes","Electrical – Protection & Connection Parts","Electrical – Basic Testing & Fitting Tools"]}
 ];
 
 function canonicalCategory(raw) {
@@ -238,7 +247,17 @@ function categoryGroupFor(key) {
 }
 function categoryImage(group) {
   const p = products.find(item => group.source.includes(item.originalCategory || item.category) && item.image);
-  return p ? p.image : "https://placehold.co/500x360/292932/ffffff?text=" + encodeURIComponent(group.label);
+  const categoryPhotos = {
+    "Fresh Produce":"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80",
+    "Grocery & Staples":"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80",
+    "Dairy & Bakery":"https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=500&q=80",
+    "Snacks & Beverages":"https://images.unsplash.com/photo-1621939514649-280e2aa2f3a0?auto=format&fit=crop&w=500&q=80",
+    "Personal Care & Beauty":"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=500&q=80",
+    "Home & Kitchen":"https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=500&q=80",
+    "Electronics & Appliances":"https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=500&q=80",
+    "Fashion & Footwear":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80"
+  };
+  return p ? p.image : (categoryPhotos[group.key] || "https://placehold.co/500x360/f2f6f1/28613d?text=" + encodeURIComponent(group.label));
 }
 
 function categoryLabel(cat) {
@@ -249,7 +268,18 @@ function categoryLabel(cat) {
 
 function buildCategoryTiles() {
   const host = $("#categoryGrid");
-  const groups = categoryGroups;
+  const known = new Set(categoryGroups.map(g => g.key));
+  const extraGroups = [...new Set(products.map(p => p.category).filter(Boolean))]
+    .filter(cat => !known.has(cat))
+    .sort((a, b) => a.localeCompare(b))
+    .map(cat => ({
+      key: cat,
+      label: cat,
+      hi: categoryHindi[cat] || cat,
+      icon: "🛒",
+      source: [cat]
+    }));
+  const groups = [...categoryGroups, ...extraGroups];
   host.innerHTML = `
     <button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All">
       <span>🛍️</span><b>${tr("सभी सामान","All")}</b>
@@ -285,9 +315,9 @@ function isMeasuredProduct(p) {
 }
 
 function packOptions(p) {
-  return p.category === "Vegetables"
-    ? [500, 1000, 2000, 5000, 10000]
-    : [500, 1000, 2000, 5000];
+  const name = `${p.name || ""} ${p.nameHi || ""}`.toLowerCase();
+  const bulkVegetable = /potato|आलू|aloo|onion|प्याज|प्याज़|tomato|टमाटर/.test(name);
+  return bulkVegetable ? [500, 1000, 2000, 5000, 10000] : [500, 1000, 2000];
 }
 
 function packLabel(g) {
@@ -331,14 +361,12 @@ function getPackPrice(p, grams) {
     value *= 0.90;
   }
 
-  if (
-    p.category === "Fruits" &&
-    grams === 5000
-  ) {
-    value *= 0.95;
-  }
-
   return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function productOrderReady(p, amount = 0) {
+  const price = isMeasuredProduct(p) ? getMeasuredPrice(p, amount || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams)) : Number(p.price);
+  return Number.isFinite(price) && price > 0 && Number(p.stock) > 0;
 }
 
 /* SHOW PRODUCTS */
@@ -380,7 +408,7 @@ function renderProducts() {
     const packSku = Boolean(p.packSize);
     const measured = isMeasuredProduct(p) && !packSku;
     const defaultPack = measured
-      ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams))
+      ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams || 250))
       : 0;
 
     const price = measured
@@ -427,8 +455,8 @@ function renderProducts() {
             <span class="${price ? "price-tag" : "price-pending"}" id="price-${p.id}">
               ${price ? money(price) : tr("कीमत जल्द जोड़ी जाएगी", "Price coming soon")}
             </span>
-            <button class="add-btn" onclick="addToCart('${p.id}')">
-              ${tr("＋ जोड़ें", "＋ Add")}
+            <button class="add-btn" onclick="addToCart('${p.id}')" ${productOrderReady(p, defaultPack) ? "" : "disabled"}>
+              ${productOrderReady(p, defaultPack) ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon")}
             </button>
           </div>
         </div>
@@ -441,10 +469,16 @@ function renderProducts() {
 
     if (el) {
       el.addEventListener("change", () => {
-        const price = getMeasuredPrice(p, Number(el.value));
-
+        const amount = Number(el.value);
+        const price = getMeasuredPrice(p, amount);
         $("#price-" + p.id).textContent =
           price ? money(price) : tr("कीमत जल्द जोड़ी जाएगी", "Price coming soon");
+        const addButton = el.closest(".product-info")?.querySelector(".add-btn");
+        if (addButton) {
+          const ready = productOrderReady(p, amount);
+          addButton.disabled = !ready;
+          addButton.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon");
+        }
       });
     }
   });
@@ -601,6 +635,10 @@ function placeOrder() {
 
   if (!c.rows.length) {
     alert(tr("पहले Cart में सामान जोड़ें।", "Please add items to your cart first."));
+    return;
+  }
+  if (!c.known || c.rows.some(x => !productOrderReady(x.p, x.grams))) {
+    alert(tr("इस Cart के कुछ सामान की कीमत या स्टॉक अभी कन्फर्म नहीं है। कृपया Admin Panel में सही Price और Stock अपडेट होने के बाद ऑर्डर करें।", "Some cart items do not have a confirmed price or available stock yet. Please order after the store updates their price and stock."));
     return;
   }
 

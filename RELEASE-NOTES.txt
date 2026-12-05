@@ -1,0 +1,9 @@
+INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS STOREFRONT
+
+- Reworked the storefront into a clean, mobile-first quick-commerce layout inspired by Blinkit's shopping flow.
+- Added discoverable category groups for fresh produce, grocery, dairy, snacks, dry fruits, personal care/beauty, baby care, home/kitchen, cleaning, pooja, electronics/appliances, mobile accessories, fashion/footwear, bags, books/stationery, furniture/decor, health/wellness, pet supplies and electrical.
+- Added responsive category photography fallbacks for broad department tiles.
+- Preserved the existing Supabase project configuration, admin panel files, product loading, cart, store controls, payment selection and WhatsApp order workflow.
+- Direct add-to-cart is enabled only when a product has a positive price and available stock. Unpriced or out-of-stock items are visibly marked Coming soon and cannot be submitted as confirmed orders.
+- The current product database remains the source of actual product records. Empty category tiles are department navigation placeholders; they do not mean JioMart's live inventory has been imported.
+- No Supabase rows are deleted or modified by these website files.

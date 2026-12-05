@@ -6,7 +6,6 @@ let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
 let acceptingOrders = true;
-let acceptingCOD = true;
 
 const whatsappNumber = "918733042025";
 const upiId = "8733042025@kotakbank";
@@ -45,32 +44,17 @@ async function loadStoreStatus() {
   if (!connectSupabase()) return;
   const { data, error } = await supabaseClient
     .from("store_controls")
-    .select("accepting_orders, accepting_cod")
+    .select("accepting_orders")
     .eq("id", 1)
     .maybeSingle();
   if (error) { console.warn("Store status unavailable:", error.message); return; }
   applyStoreStatus(data?.accepting_orders !== false);
-  applyCodStatus(data?.accepting_cod !== false);
   supabaseClient
     .channel("store-order-status")
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "store_controls", filter: "id=eq.1" }, payload => {
       applyStoreStatus(payload.new?.accepting_orders !== false);
-      applyCodStatus(payload.new?.accepting_cod !== false);
     })
     .subscribe();
-}
-
-function applyCodStatus(isEnabled) {
-  acceptingCOD = isEnabled;
-  const codOption = $("#codPaymentOption");
-  const codRadio = document.querySelector('input[name="payment"][value="Cash on Delivery"]');
-  const upiRadio = document.querySelector('input[name="payment"][value="UPI"]');
-  if (codOption) codOption.hidden = !acceptingCOD;
-  if (!acceptingCOD && codRadio?.checked && upiRadio) {
-    upiRadio.checked = true;
-    const upiBox = $("#upiBox");
-    if (upiBox) upiBox.hidden = false;
-  }
 }
 
 function applyStoreStatus(isOpen) {
@@ -154,6 +138,8 @@ async function loadProducts() {
     }
   }
 
+  // Hide unwanted departments from the customer-facing storefront without deleting database records.
+  products = products.filter(p => !isHiddenStoreCategory(p.originalCategory || p.category));
   buildCategoryTiles();
   renderProducts();
   renderCart();
@@ -219,16 +205,20 @@ const categoryGroups = [
   {key:"Fruits", label:"Fruits", hi:"फल", icon:"🍎", source:["Fruits","Tropical & Regional Fruits","Berries & Dry Fruits"]},
   {key:"Dry Fruits", label:"Dry Fruits", hi:"ड्राई फ्रूट्स", icon:"🥜", source:["Dry Fruits"]},
   {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery"]},
-  {key:"Electrical", label:"Electrical", hi:"इलेक्ट्रिकल सामान", icon:"🔌", source:["Electrical","Electrical – Switches, Sockets & Holders","Electrical – Wiring, Conduit & Boxes","Electrical – Protection & Connection Parts","Electrical – Basic Testing & Fitting Tools"]},
-  {key:"Basic OTC & First Aid", label:"Basic OTC & First Aid", hi:"बेसिक OTC और फर्स्ट एड", icon:"🩹", source:["Basic OTC & First Aid"]},
   {key:"Grocery", label:"Grocery", hi:"किराना", icon:"🛒", source:["Grocery","Grocery Items","Daily Essentials & Grocery"]},
   {key:"Personal Care", label:"Personal Care", hi:"पर्सनल केयर", icon:"🧴", source:["Personal Care"]},
-  {key:"Small Electronics", label:"Small Electronics", hi:"स्मॉल इलेक्ट्रॉनिक्स", icon:"🔋", source:["Small Electronics"]},
-  {key:"Mobile Accessories", label:"Mobile Accessories", hi:"मोबाइल एक्सेसरीज़", icon:"📱", source:["Mobile Accessories","Mobile Accessories – Charging & Power","Mobile Accessories – Protection & Grip","Mobile Accessories – Audio","Mobile Accessories – Camera, Stand & Storage"]},
   {key:"Snacks & Beverages", label:"Snacks & Beverages", hi:"स्नैक्स और बेवरेज", icon:"🍪", source:["Snacks & Beverages"]},
   {key:"Home Care & Cleaning", label:"Home Care & Cleaning", hi:"होम केयर और क्लीनिंग", icon:"🧹", source:["Home Care & Cleaning"]},
   {key:"Puja & Stationery", label:"Puja & Stationery", hi:"पूजा और स्टेशनरी", icon:"📚", source:["Puja & Stationery"]}
 ];
+
+function isHiddenStoreCategory(raw) {
+  const value = String(raw || "").trim().toLowerCase();
+  return value === "basic otc & first aid" ||
+    value === "small electronics" ||
+    value === "electrical" || value.startsWith("electrical –") || value.startsWith("electrical -") ||
+    value === "mobile accessories" || value.startsWith("mobile accessories –") || value.startsWith("mobile accessories -");
+}
 
 function canonicalCategory(raw) {
   const found = categoryGroups.find(group => group.source.includes(raw));
@@ -286,9 +276,22 @@ function isMeasuredProduct(p) {
 }
 
 function packOptions(p) {
-  return p.category === "Vegetables"
-    ? [500, 1000, 2000, 5000, 10000]
-    : [500, 1000, 2000, 5000];
+  // Fruits and vegetables keep their existing quantity choices unchanged.
+  if (p.category === "Vegetables" || p.category === "Fruits") {
+    return p.category === "Vegetables"
+      ? [500, 1000, 2000, 5000, 10000]
+      : [500, 1000, 2000, 5000];
+  }
+  // Other KG products are sold in separate 1kg, 2kg, 5kg and 10kg choices.
+  return [1000, 2000, 5000, 10000];
+}
+
+function defaultMeasuredAmount(p) {
+  if (isVolumeProduct(p)) return Number(p.baseUnitMl) || 1000;
+  if (p.category === "Vegetables" || p.category === "Fruits") {
+    return Number(p.baseUnitGrams) || 500;
+  }
+  return 1000;
 }
 
 function packLabel(g) {
@@ -379,9 +382,7 @@ function renderProducts() {
 
   $("#productGrid").innerHTML = list.map(p => {
     const measured = isMeasuredProduct(p);
-    const defaultPack = measured
-      ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams))
-      : 0;
+    const defaultPack = measured ? defaultMeasuredAmount(p) : 0;
 
     const price = measured
       ? getMeasuredPrice(p, defaultPack)
@@ -453,7 +454,7 @@ function addToCart(id) {
   if (!p) return;
 
   const amount = isMeasuredProduct(p)
-    ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams))
+    ? Number($("#pack-" + id)?.value || defaultMeasuredAmount(p))
     : 0;
 
   const key = id + (amount ? "|" + amount : "");
@@ -618,12 +619,7 @@ function placeOrder() {
     return;
   }
 
-  const selectedPayment = document.querySelector('input[name="payment"]:checked');
-  const pay = selectedPayment?.value || (acceptingCOD ? "Cash on Delivery" : "UPI");
-  if (pay === "Cash on Delivery" && !acceptingCOD) {
-    alert(tr("Cash on Delivery अभी उपलब्ध नहीं है। कृपया UPI चुनें।", "Cash on Delivery is currently unavailable. Please choose UPI."));
-    return;
-  }
+  const pay = document.querySelector('input[name="payment"]:checked').value;
 
   const lines = c.rows.map(x => {
     const unitPrice = isMeasuredProduct(x.p)

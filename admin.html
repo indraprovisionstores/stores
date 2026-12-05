@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=4"></script>
+  <script defer src="admin.js?v=5-cod1"></script>
 </head>
 <body>
   <main class="wrap">
@@ -29,6 +29,13 @@
         <p id="storeStatusText" class="hint">Loading store status...</p>
         <button id="toggleOrdersBtn" type="button">Loading...</button>
         <p id="storeControlMsg" class="msg"></p>
+      </section>
+      <section class="panel order-control">
+        <h2>Cash on Delivery (COD) Control</h2>
+        <p class="muted">COD OFF करने पर ग्राहक केवल UPI चुन पाएँगे। UPI Payment चालू रहेगा।</p>
+        <p id="codStatusText" class="hint">Loading COD status...</p>
+        <button id="toggleCodBtn" type="button">Loading...</button>
+        <p id="codControlMsg" class="msg"></p>
       </section>
       <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
       <section id="productsTab" class="panel">

@@ -6,6 +6,7 @@ let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
 let acceptingOrders = true;
+let acceptingCOD = true;
 
 const whatsappNumber = "918733042025";
 const upiId = "8733042025@kotakbank";
@@ -44,17 +45,32 @@ async function loadStoreStatus() {
   if (!connectSupabase()) return;
   const { data, error } = await supabaseClient
     .from("store_controls")
-    .select("accepting_orders")
+    .select("accepting_orders, accepting_cod")
     .eq("id", 1)
     .maybeSingle();
   if (error) { console.warn("Store status unavailable:", error.message); return; }
   applyStoreStatus(data?.accepting_orders !== false);
+  applyCodStatus(data?.accepting_cod !== false);
   supabaseClient
     .channel("store-order-status")
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "store_controls", filter: "id=eq.1" }, payload => {
       applyStoreStatus(payload.new?.accepting_orders !== false);
+      applyCodStatus(payload.new?.accepting_cod !== false);
     })
     .subscribe();
+}
+
+function applyCodStatus(isEnabled) {
+  acceptingCOD = isEnabled;
+  const codOption = $("#codPaymentOption");
+  const codRadio = document.querySelector('input[name="payment"][value="Cash on Delivery"]');
+  const upiRadio = document.querySelector('input[name="payment"][value="UPI"]');
+  if (codOption) codOption.hidden = !acceptingCOD;
+  if (!acceptingCOD && codRadio?.checked && upiRadio) {
+    upiRadio.checked = true;
+    const upiBox = $("#upiBox");
+    if (upiBox) upiBox.hidden = false;
+  }
 }
 
 function applyStoreStatus(isOpen) {
@@ -602,7 +618,12 @@ function placeOrder() {
     return;
   }
 
-  const pay = document.querySelector('input[name="payment"]:checked').value;
+  const selectedPayment = document.querySelector('input[name="payment"]:checked');
+  const pay = selectedPayment?.value || (acceptingCOD ? "Cash on Delivery" : "UPI");
+  if (pay === "Cash on Delivery" && !acceptingCOD) {
+    alert(tr("Cash on Delivery अभी उपलब्ध नहीं है। कृपया UPI चुनें।", "Cash on Delivery is currently unavailable. Please choose UPI."));
+    return;
+  }
 
   const lines = c.rows.map(x => {
     const unitPrice = isMeasuredProduct(x.p)

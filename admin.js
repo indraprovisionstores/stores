@@ -89,7 +89,6 @@
       await loadProducts();
       await loadOrders();
       await loadStoreControl();
-      await loadCodControl();
 
     } catch (err) {
       $("loginMsg").textContent = "Error: " + err.message;
@@ -160,51 +159,6 @@
     $("storeControlMsg").textContent = "Store order status updated successfully.";
   });
 
-  // CASH ON DELIVERY CONTROL
-  let codEnabled = true;
-
-  async function loadCodControl() {
-    const { data, error } = await db
-      .from("store_controls")
-      .select("accepting_cod")
-      .eq("id", 1)
-      .maybeSingle();
-    if (error) {
-      $("codControlMsg").textContent = "COD control error: " + error.message + " — पहले COD SQL चलाएँ।";
-      $("codStatusText").textContent = "COD status could not be loaded.";
-      $("toggleCodBtn").disabled = true;
-      return;
-    }
-    codEnabled = data?.accepting_cod !== false;
-    renderCodControl();
-  }
-
-  function renderCodControl() {
-    $("codStatusText").textContent = codEnabled
-      ? "COD is ON. Customers can choose Cash on Delivery or UPI."
-      : "COD is OFF. Customers can choose UPI only.";
-    $("toggleCodBtn").textContent = codEnabled ? "Turn OFF COD" : "Turn ON COD";
-    $("toggleCodBtn").className = codEnabled ? "" : "secondary";
-  }
-
-  $("toggleCodBtn").addEventListener("click", async () => {
-    const next = !codEnabled;
-    $("toggleCodBtn").disabled = true;
-    $("codControlMsg").textContent = "Saving...";
-    const { error } = await db
-      .from("store_controls")
-      .update({ accepting_cod: next, updated_at: new Date().toISOString() })
-      .eq("id", 1);
-    $("toggleCodBtn").disabled = false;
-    if (error) {
-      $("codControlMsg").textContent = "Update failed: " + error.message;
-      return;
-    }
-    codEnabled = next;
-    renderCodControl();
-    $("codControlMsg").textContent = "COD setting updated successfully.";
-  });
-
   // LOAD PRODUCTS
   async function loadProducts() {
     $("productList").textContent = "Loading products...";
@@ -268,7 +222,11 @@
 
             <small>${escapeHtml(p.name_en || "")}</small>
             <br>
+            <small>${escapeHtml(p.brand || "")} ${escapeHtml(p.pack_size || "")}</small>
+            <br>
             <small>${escapeHtml(p.category || "")} · Unit: ${escapeHtml(p.unit || "PC")}</small>
+            <br>
+            <small>${escapeHtml(p.description || "")}</small>
             <br>
 
             <label>Photo</label>

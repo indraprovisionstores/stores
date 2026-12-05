@@ -79,7 +79,7 @@ async function loadProducts() {
   const localMap = new Map(localProducts.map(p => [norm(p.name), p]));
 
   if (!connectSupabase()) {
-    products = localProducts.map(p => ({
+    products = localProducts.filter(p => !String(p.category || "").startsWith("Electrical") && !String(p.category || "").startsWith("Mobile Accessories") && !["Small Electronics", "Basic OTC & First Aid"].includes(p.category)).map(p => ({
       ...p,
       id: String(p.id),
       originalCategory: p.category || "Other",
@@ -101,7 +101,8 @@ async function loadProducts() {
         category: canonicalCategory(p.category || "Other")
       }));
     } else {
-      const dbProducts = (data || []).map(p => {
+      const hiddenCategories = new Set(["Electrical", "Small Electronics", "Basic OTC & First Aid"]);
+      const dbProducts = (data || []).filter(p => !String(p.category || "").startsWith("Electrical") && !hiddenCategories.has(p.category) && !String(p.category || "").startsWith("Mobile Accessories")).map(p => {
         const name = p.name_en || p.name_hi || "Product";
         const local = localMap.get(norm(name)) || {};
         const originalCategory = p.category || local.category || "Other";
@@ -120,13 +121,16 @@ async function loadProducts() {
           baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
           unit: p.unit || local.unit || "PC",
           description: local.description || "",
-          descriptionEn: local.descriptionEn || ""
+          descriptionEn: p.description_en || local.descriptionEn || "",
+          brand: p.brand || local.brand || "",
+          packSize: p.pack_size || local.packSize || "",
+          productDetails: p.description || local.productDetails || ""
         };
       });
 
       const dbNames = new Set(dbProducts.map(p => norm(p.name)));
       const missingLocal = localProducts
-        .filter(p => !dbNames.has(norm(p.name)))
+        .filter(p => !dbNames.has(norm(p.name)) && !String(p.category || "").startsWith("Electrical") && !String(p.category || "").startsWith("Mobile Accessories") && !["Small Electronics", "Basic OTC & First Aid"].includes(p.category))
         .map(p => ({
           ...p,
           id: String(p.id),
@@ -138,8 +142,6 @@ async function loadProducts() {
     }
   }
 
-  // Hide unwanted departments from the customer-facing storefront without deleting database records.
-  products = products.filter(p => !isHiddenStoreCategory(p.originalCategory || p.category));
   buildCategoryTiles();
   renderProducts();
   renderCart();
@@ -212,14 +214,6 @@ const categoryGroups = [
   {key:"Puja & Stationery", label:"Puja & Stationery", hi:"पूजा और स्टेशनरी", icon:"📚", source:["Puja & Stationery"]}
 ];
 
-function isHiddenStoreCategory(raw) {
-  const value = String(raw || "").trim().toLowerCase();
-  return value === "basic otc & first aid" ||
-    value === "small electronics" ||
-    value === "electrical" || value.startsWith("electrical –") || value.startsWith("electrical -") ||
-    value === "mobile accessories" || value.startsWith("mobile accessories –") || value.startsWith("mobile accessories -");
-}
-
 function canonicalCategory(raw) {
   const found = categoryGroups.find(group => group.source.includes(raw));
   return found ? found.key : (raw || "Other");
@@ -276,22 +270,9 @@ function isMeasuredProduct(p) {
 }
 
 function packOptions(p) {
-  // Fruits and vegetables keep their existing quantity choices unchanged.
-  if (p.category === "Vegetables" || p.category === "Fruits") {
-    return p.category === "Vegetables"
-      ? [500, 1000, 2000, 5000, 10000]
-      : [500, 1000, 2000, 5000];
-  }
-  // Other KG products are sold in separate 1kg, 2kg, 5kg and 10kg choices.
-  return [1000, 2000, 5000, 10000];
-}
-
-function defaultMeasuredAmount(p) {
-  if (isVolumeProduct(p)) return Number(p.baseUnitMl) || 1000;
-  if (p.category === "Vegetables" || p.category === "Fruits") {
-    return Number(p.baseUnitGrams) || 500;
-  }
-  return 1000;
+  return p.category === "Vegetables"
+    ? [500, 1000, 2000, 5000, 10000]
+    : [500, 1000, 2000, 5000];
 }
 
 function packLabel(g) {
@@ -381,8 +362,11 @@ function renderProducts() {
     list.length + " " + tr("सामान", "items");
 
   $("#productGrid").innerHTML = list.map(p => {
-    const measured = isMeasuredProduct(p);
-    const defaultPack = measured ? defaultMeasuredAmount(p) : 0;
+    const packSku = Boolean(p.packSize);
+    const measured = isMeasuredProduct(p) && !packSku;
+    const defaultPack = measured
+      ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams))
+      : 0;
 
     const price = measured
       ? getMeasuredPrice(p, defaultPack)
@@ -401,13 +385,16 @@ function renderProducts() {
 
         <div class="product-info">
           <div class="product-category">${categoryLabel(p.category)}</div>
+          ${p.brand ? `<div class="brand-name">${p.brand}</div>` : ""}
 
           <h3>${currentLang === "hi" ? p.nameHi : p.name}</h3>
 
-          <p>${currentLang === "hi" ? p.description : p.descriptionEn}</p>
+          <p>${p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn)}</p>
 
           ${
-            measured
+            packSku
+              ? `<div class="pack-size-badge">${p.packSize}</div>`
+              : measured
               ? `<label class="pack-label">
                   ${isVolumeProduct(p) ? tr("मात्रा चुनें", "Choose volume") : tr("वजन चुनें", "Choose weight")}
                   <select class="pack-select" id="pack-${p.id}">
@@ -454,7 +441,7 @@ function addToCart(id) {
   if (!p) return;
 
   const amount = isMeasuredProduct(p)
-    ? Number($("#pack-" + id)?.value || defaultMeasuredAmount(p))
+    ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams))
     : 0;
 
   const key = id + (amount ? "|" + amount : "");

@@ -118,11 +118,12 @@
 
   // STORE ORDER CONTROL
   let acceptingOrders = true;
+  let acceptingCOD = true;
 
   async function loadStoreControl() {
     const { data, error } = await db
       .from("store_controls")
-      .select("accepting_orders")
+      .select("accepting_orders, accepting_cod")
       .eq("id", 1)
       .maybeSingle();
     if (error) {
@@ -130,7 +131,9 @@
       return;
     }
     acceptingOrders = data?.accepting_orders !== false;
+    acceptingCOD = data?.accepting_cod !== false;
     renderStoreControl();
+    renderCODControl();
   }
 
   function renderStoreControl() {
@@ -157,6 +160,38 @@
     acceptingOrders = next;
     renderStoreControl();
     $("storeControlMsg").textContent = "Store order status updated successfully.";
+  });
+
+  function renderCODControl() {
+    $("codStatusText").textContent = acceptingCOD
+      ? "COD is ON. Customers can choose Cash on Delivery or UPI."
+      : "COD is OFF. Customers can choose UPI only.";
+    $("toggleCodBtn").textContent = acceptingCOD ? "Turn OFF COD" : "Turn ON COD";
+    $("toggleCodBtn").className = acceptingCOD ? "" : "secondary";
+  }
+
+  $("toggleCodBtn").addEventListener("click", async () => {
+    if (!db) return;
+    const next = !acceptingCOD;
+    $("toggleCodBtn").disabled = true;
+    $("codControlMsg").textContent = "Saving COD setting...";
+    try {
+      const { data, error } = await db
+        .from("store_controls")
+        .update({ accepting_cod: next, updated_at: new Date().toISOString() })
+        .eq("id", 1)
+        .select("accepting_cod")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Store control row not found or update permission denied.");
+      acceptingCOD = data.accepting_cod !== false;
+      renderCODControl();
+      $("codControlMsg").textContent = "COD setting updated successfully.";
+    } catch (err) {
+      $("codControlMsg").textContent = "COD update failed: " + err.message;
+    } finally {
+      $("toggleCodBtn").disabled = false;
+    }
   });
 
   // LOAD PRODUCTS

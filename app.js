@@ -6,6 +6,7 @@ let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
 let acceptingOrders = true;
+let acceptingCOD = true;
 
 const whatsappNumber = "918733042025";
 const upiId = "8733042025@kotakbank";
@@ -44,21 +45,22 @@ async function loadStoreStatus() {
   if (!connectSupabase()) return;
   const { data, error } = await supabaseClient
     .from("store_controls")
-    .select("accepting_orders")
+    .select("accepting_orders, accepting_cod")
     .eq("id", 1)
     .maybeSingle();
   if (error) { console.warn("Store status unavailable:", error.message); return; }
-  applyStoreStatus(data?.accepting_orders !== false);
+  applyStoreStatus(data?.accepting_orders !== false, data?.accepting_cod !== false);
   supabaseClient
     .channel("store-order-status")
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "store_controls", filter: "id=eq.1" }, payload => {
-      applyStoreStatus(payload.new?.accepting_orders !== false);
+      applyStoreStatus(payload.new?.accepting_orders !== false, payload.new?.accepting_cod !== false);
     })
     .subscribe();
 }
 
-function applyStoreStatus(isOpen) {
+function applyStoreStatus(isOpen, codEnabled = true) {
   acceptingOrders = isOpen;
+  acceptingCOD = codEnabled;
   const notice = $("#storeNotice");
   if (notice) notice.hidden = acceptingOrders;
   const orderButton = $("#placeOrder");
@@ -68,6 +70,19 @@ function applyStoreStatus(isOpen) {
       ? tr("WhatsApp पर Order भेजें ↗", "Send Order on WhatsApp ↗")
       : tr("अभी Orders बंद हैं", "Orders Temporarily Closed");
   }
+
+  const codOption = $("#codPaymentOption");
+  const codRadio = document.querySelector('input[name="payment"][value="Cash on Delivery"]');
+  const upiRadio = document.querySelector('input[name="payment"][value="UPI"]');
+  if (codOption) codOption.hidden = !acceptingCOD;
+  if (codRadio) {
+    codRadio.disabled = !acceptingCOD;
+    if (!acceptingCOD && codRadio.checked && upiRadio) {
+      upiRadio.checked = true;
+      $("#upiBox").hidden = false;
+    }
+  }
+  if (acceptingCOD && codRadio && !upiRadio?.checked) codRadio.checked = true;
 }
 
 /* LOAD PRODUCTS FROM SUPABASE */
@@ -606,7 +621,16 @@ function placeOrder() {
     return;
   }
 
-  const pay = document.querySelector('input[name="payment"]:checked').value;
+  const selectedPayment = document.querySelector('input[name="payment"]:checked');
+  if (!selectedPayment) {
+    alert("Please select a payment method.");
+    return;
+  }
+  const pay = selectedPayment.value;
+  if (pay === "Cash on Delivery" && !acceptingCOD) {
+    alert("Cash on Delivery is currently unavailable. Please choose UPI.");
+    return;
+  }
 
   const lines = c.rows.map(x => {
     const unitPrice = isMeasuredProduct(x.p)

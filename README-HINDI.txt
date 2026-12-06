@@ -1,35 +1,41 @@
 INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS WEBSITE
 
-WHAT CHANGED
-- Website ka storefront Blinkit-style quick-commerce layout mein refresh kiya gaya hai.
-- Grocery, fruits/vegetables, dairy, snacks, dry fruits, personal care/beauty, baby care, home/kitchen, cleaning, pooja, electronics/appliances, mobile accessories, fashion/footwear, bags, books/stationery, furniture/decor, health/wellness, pet supplies aur electrical ke category sections add kiye gaye hain.
-- Mobile aur desktop dono ke liye responsive layout hai.
-- Existing Supabase connection, Admin Panel, store controls, cart, UPI/COD selection aur WhatsApp order workflow preserve kiye gaye hain.
+WHAT THIS PACKAGE CONTAINS
+- Website storefront, responsive CSS, product catalogue, Supabase configuration and Admin Panel.
+- A supplied database import CSV with 644 product records.
+- Store policies and existing admin/storage SQL setup files.
+- The official website URL remains unchanged:
+  https://indraprovisionstores.github.io/stores/
+
+STOREFRONT REVIEW UPDATE
+- Category tiles now appear only when at least one loaded product belongs to that category.
+- Empty categories are hidden automatically. Grocery & Staples remains visible because product records exist in Grocery Items / Daily Essentials.
+- Products display "Price on Request" rather than requiring a pre-entered price.
+- Customers can add an active product to the cart even when price or stock has not been entered.
+- Customer enters name and mobile number; delivery address is optional.
+- The WhatsApp link opens a pre-filled message to 918733042025 (8733042025). The message includes customer details, product names, pack/size and quantities.
+- The message asks the store to share current price, availability and alternative brand/company rates. Customer only needs to press Send in WhatsApp.
+- This is a price inquiry, not a confirmed order. Confirm the final order only after the customer accepts the quoted price.
+- Payment selection and totals are intentionally not collected during the inquiry stage.
 
 IMPORTANT — PRODUCT DATA / JIOMART
-- Yeh website design aur category navigation update hai; JioMart ka complete live catalogue automatically copy/import nahi hua hai.
-- JioMart ke saare live SKU, exact branded photos, descriptions, sizes, price aur stock ko import karne ke liye authorised catalogue feed/API ya permission aur data source chahiye.
-- Database mein jo products pehle se hain wahi product cards mein dikhte hain. Nayi category tiles department navigation placeholders hain; unmein products tab dikhenge jab Admin Panel/database mein us category ke actual product records add honge.
-- Product photo, name, brand, description aur pack/model size database fields se display hote hain. Exact branded photos ko authorised image URLs se update karein.
-
-DIRECT ORDER SAFETY
-- Product par Add button tabhi active hoga jab uski price > 0 aur stock > 0 ho.
-- Price ya stock confirm na hone par product Coming soon dikhega aur confirmed order submit nahi hoga.
-- Is package mein imported catalog ke products ki price NULL aur stock 0 reh sakti hai. Direct orders chalu karne se pehle Admin Panel mein real selling price aur actual stock set karein.
-- Checkout existing WhatsApp order workflow use karta hai; WhatsApp mein message review karke Send karna hota hai.
+- The supplied CSV contains 644 catalog records. All 644 CSV price fields are blank and stock values are 0.
+- This is not JioMart's complete live catalogue. The ZIP does not contain an authorised live JioMart feed/API.
+- Product names, descriptions, sizes and image URLs in the supplied CSV are the available import data; verify product image rights and product accuracy before publishing.
+- Actual storefront products are loaded from Supabase when available, with local product data as fallback.
 
 GITHUB PAGES UPDATE
-1. ZIP extract karein.
-2. `website-files/stores-main/` folder open karein.
-3. Is folder ke andar ki files ko existing GitHub Pages repository ke ROOT mein upload/replace karein.
-4. GitHub par commit changes karein.
-5. Deploy complete hone ke baad existing official URL par check karein:
+1. Extract this ZIP.
+2. Open `website-files/stores-main/`.
+3. Upload/replace the files inside this folder in the ROOT of the existing GitHub Pages repository.
+4. Commit the changes in GitHub.
+5. After deployment, check the unchanged official URL:
    https://indraprovisionstores.github.io/stores/
 
 SUPABASE SAFETY
-- Supabase project URL/key aur existing Admin Panel files preserve hain.
-- Website files upload karne se Supabase database rows delete nahi hoti.
-- SQL import alag se Supabase SQL Editor mein run hota hai; ise dobara run karne se pehle current data ka backup rakhein.
+- Existing Supabase project URL/key and Admin Panel files are preserved.
+- These website-file changes do not delete or modify Supabase database rows.
+- The SQL import is separate. Back up current database data before running an import again.
 
 CONTACT / STORE
 WhatsApp: 8733042025

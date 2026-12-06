@@ -7,3 +7,14 @@ INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS STOREFRONT
 - Direct add-to-cart is enabled only when a product has a positive price and available stock. Unpriced or out-of-stock items are visibly marked Coming soon and cannot be submitted as confirmed orders.
 - The current product database remains the source of actual product records. Empty category tiles are department navigation placeholders; they do not mean JioMart's live inventory has been imported.
 - No Supabase rows are deleted or modified by these website files.
+
+
+REVIEW UPDATE — 2026-12-06
+- Empty category tiles are now hidden dynamically; categories appear only when loaded products exist.
+- Grocery & Staples remains visible because the current supplied product data includes Grocery Items / Daily Essentials records.
+- Product prices are hidden as "Price on Request".
+- Customers can add active products to the cart even when price or stock is not entered.
+- Checkout is now a WhatsApp price inquiry: the message is prefilled to 918733042025 with customer name, mobile, optional address, product names, selected sizes and quantities.
+- The message asks the store for current price, availability and alternative brand/company rates. It clearly says this is an inquiry, not a confirmed order.
+- Removed payment selection and price totals from the inquiry stage; payment/order confirmation happens after the customer accepts the quote.
+- No Supabase database rows are deleted or modified by these front-end changes.

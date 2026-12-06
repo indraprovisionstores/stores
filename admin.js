@@ -138,8 +138,8 @@
 
   function renderStoreControl() {
     $("storeStatusText").textContent = acceptingOrders
-      ? "Orders are currently ON. Customers can place orders."
-      : "Orders are OFF. Customers can browse products but cannot checkout.";
+      ? "Order fulfilment is ON. Customers can send price inquiries and confirm orders after quotation."
+      : "Order fulfilment is OFF. Customers can still browse and send WhatsApp price inquiries.";
     $("toggleOrdersBtn").textContent = acceptingOrders ? "Turn OFF Orders" : "Turn ON Orders";
     $("toggleOrdersBtn").className = acceptingOrders ? "" : "secondary";
   }

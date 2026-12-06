@@ -1,0 +1,35 @@
+INDRA PROVISION STORE — WEBSITE REVIEW REPORT
+Date: 06 December 2026
+
+FILES REVIEWED
+- Storefront: index.html, app.js, products.js, style.css
+- Admin: admin.html, admin.js, admin.css
+- Policies, Supabase configuration and setup SQL
+- Product import CSV and import SQL
+
+FINDINGS FROM THE SUPPLIED PACKAGE
+- Local storefront catalogue: 235 product records.
+- Database import CSV: 644 product records.
+- All 644 CSV price fields are blank; all 644 CSV stock values are 0.
+- The local catalogue has products in Grocery Items / Daily Essentials. The mapped Grocery & Staples group contains 63 local records, so it must remain visible.
+- Eight mapped category groups have no matching local products and are now hidden automatically: Baby Care, Home & Kitchen, Electronics & Appliances, Fashion & Footwear, Bags & Luggage, Books & Stationery, Furniture & Decor, and Pet Supplies.
+- The CSV is a supplied catalogue import package, not a complete live JioMart feed.
+
+CHANGES MADE
+- Empty category groups are filtered out dynamically using the actual loaded product records.
+- Product cards show Price on Request.
+- Customers can add products to the cart without a pre-entered price or stock quantity.
+- The cart is now an inquiry cart; no subtotal, service fee, late-night fee, COD or UPI payment is requested at this stage.
+- WhatsApp Click-to-Chat opens a pre-filled message to 918733042025 (8733042025).
+- The message contains customer name, mobile number, optional address, product names, selected pack/size and quantity.
+- The message requests current price, availability and alternative brand/company prices.
+- The message states that it is an inquiry, not a confirmed order.
+- Order pause messaging now explains that price inquiries can still be sent.
+- Hindi product names fall back to the English name when a Hindi label is missing.
+- Existing Supabase config, Admin Panel, product database records, policy pages and official website URL are preserved.
+
+IMPORTANT LIMITATIONS
+- The customer must press Send in WhatsApp; this is not an automatic WhatsApp API message.
+- The shop must reply manually with prices and alternative brands.
+- No Supabase database rows were deleted or changed by these front-end edits.
+- The live website has not been deployed by this package. Upload the updated website files to GitHub Pages to publish the changes.

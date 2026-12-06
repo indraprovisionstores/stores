@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261206d">
+<link rel="stylesheet" href="style.css?v=20261206-inquiry1">
 </head>
 
 <body>
 
 <div class="topline"><span>📍 Delivering to <b>Varsamedi, Anjar</b></span><span class="topline-note">Everyday essentials · Fresh picks · Easy ordering</span></div>
-<div id="storeNotice" class="store-notice" hidden><strong>Temporarily Not Accepting Orders</strong><p>Dear Customer,</p><p>Orders are currently very high and our delivery partners are busy. Please try again after some time.</p><p>We apologize for the inconvenience. Thank you for your patience!</p></div>
+<div id="storeNotice" class="store-notice" hidden><strong>Order Fulfilment Temporarily Paused</strong><p>आप अभी भी products की price और availability पूछ सकते हैं।</p><p>WhatsApp पर Price Inquiry भेजें; final order availability बाद में confirm होगी।</p></div>
 
 <header class="header">
   <a class="brand" href="#">
@@ -141,12 +141,10 @@
   <div id="cartItems" class="cart-items"></div>
 
   <div class="cart-summary">
-    <div class="summary-line"><span>Items subtotal</span><b id="subtotal">₹0</b></div>
-    <div class="summary-line"><span>Service charge</span><b id="serviceFee">₹—</b></div>
-    <div class="summary-line"><span>Late night fee</span><b id="nightFee">₹—</b></div>
-    <div class="summary-line total"><span>Total</span><b id="grandTotal">Price confirmation pending</b></div>
-
-    <small class="fee-note">सर्विस चार्ज: ₹0–₹250 पर ₹30, ₹251–₹499 पर ₹15, ₹500+ पर FREE। रात 11 PM–6 AM में ₹30 अतिरिक्त। कीमतें दुकान द्वारा जोड़ी/कन्फर्म की जाएँगी।</small>
+    <div class="inquiry-note">
+      <strong data-hi="कीमत की जानकारी WhatsApp पर मिलेगी" data-en="Get prices on WhatsApp">कीमत की जानकारी WhatsApp पर मिलेगी</strong>
+      <p data-hi="आपके चुने हुए सामान की सूची दुकान को भेजें। हम उपलब्धता, सही कीमत और दूसरी कंपनियों के विकल्प बताएँगे।" data-en="Send your selected products to the store. We will reply with availability, prices and alternative brands.">आपके चुने हुए सामान की सूची दुकान को भेजें। हम उपलब्धता, सही कीमत और दूसरी कंपनियों के विकल्प बताएँगे।</p>
+    </div>
 
     <div class="form-field">
       <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
@@ -155,31 +153,16 @@
 
     <div class="form-field">
       <label data-hi="मोबाइल नंबर" data-en="Mobile Number">मोबाइल नंबर</label>
-      <input id="customerPhone" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" data-placeholder-hi="10 अंकों का मोबाइल नंबर" data-placeholder-en="10-digit mobile number">
+      <input id="customerPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" data-placeholder-hi="10 अंकों का मोबाइल नंबर" data-placeholder-en="10-digit mobile number">
     </div>
 
     <div class="form-field">
-      <label data-hi="डिलीवरी का पता" data-en="Delivery Address">डिलीवरी का पता</label>
-      <textarea id="customerAddress" placeholder="पूरा पता लिखें" data-placeholder-hi="पूरा पता लिखें" data-placeholder-en="Enter full address"></textarea>
+      <label data-hi="डिलीवरी का पता (वैकल्पिक)" data-en="Delivery Address (optional)">डिलीवरी का पता (वैकल्पिक)</label>
+      <textarea id="customerAddress" placeholder="पूरा पता लिखें (वैकल्पिक)" data-placeholder-hi="पूरा पता लिखें (वैकल्पिक)" data-placeholder-en="Enter address (optional)"></textarea>
     </div>
 
-    <div class="payment-options">
-      <label id="codPaymentOption"><input type="radio" name="payment" value="Cash on Delivery" checked> <span data-hi="Cash on Delivery" data-en="Cash on Delivery">Cash on Delivery</span></label>
-      <label><input type="radio" name="payment" value="UPI"> UPI</label>
-    </div>
-
-    <div id="upiBox" class="upi-box" hidden>
-      <img src="upi-qr.png" alt="UPI QR Code">
-      <div>
-        <b>UPI Payment</b>
-        <p>UPI ID: <strong>8733042025@kotakbank</strong></p>
-        <button class="copy-btn" id="copyUpi">UPI ID Copy करें</button>
-        <small>पेमेंट के बाद दुकान से भुगतान की पुष्टि होगी।</small>
-      </div>
-    </div>
-
-    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर Order भेजें ↗" data-en="Send Order on WhatsApp ↗">WhatsApp पर Order भेजें ↗</button>
-    <small class="send-note">WhatsApp खुलेगा और ऑर्डर का मैसेज तैयार मिलेगा। भेजने के लिए WhatsApp में Send दबाएँ।</small>
+    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर Price Inquiry भेजें ↗" data-en="Send Price Inquiry on WhatsApp ↗">WhatsApp पर Price Inquiry भेजें ↗</button>
+    <small class="send-note" data-hi="WhatsApp खुलेगा और आपका मैसेज पहले से लिखा मिलेगा। आपको सिर्फ Send दबाना है। यह अभी Price Inquiry है, Confirmed Order नहीं।" data-en="WhatsApp will open with your message ready. Just tap Send. This is a price inquiry, not a confirmed order.">WhatsApp खुलेगा और आपका मैसेज पहले से लिखा मिलेगा। आपको सिर्फ Send दबाना है। यह अभी Price Inquiry है, Confirmed Order नहीं।</small>
   </div>
 </aside>
 
@@ -189,7 +172,7 @@
 
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
-<script src="app.js?v=20261206d"></script>
+<script src="app.js?v=20261206-inquiry1"></script>
 
 </body>
   </html>

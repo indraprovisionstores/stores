@@ -65,10 +65,8 @@ function applyStoreStatus(isOpen, codEnabled = true) {
   if (notice) notice.hidden = acceptingOrders;
   const orderButton = $("#placeOrder");
   if (orderButton) {
-    orderButton.disabled = !acceptingOrders;
-    orderButton.textContent = acceptingOrders
-      ? tr("WhatsApp पर Order भेजें ↗", "Send Order on WhatsApp ↗")
-      : tr("अभी Orders बंद हैं", "Orders Temporarily Closed");
+    orderButton.disabled = false;
+    orderButton.textContent = tr("WhatsApp पर Price Inquiry भेजें ↗", "Send Price Inquiry on WhatsApp ↗");
   }
 
   const codOption = $("#codPaymentOption");
@@ -279,7 +277,13 @@ function buildCategoryTiles() {
       icon: "🛒",
       source: [cat]
     }));
-  const groups = [...categoryGroups, ...extraGroups];
+  const populatedGroups = categoryGroups.filter(group =>
+    products.some(item => group.source.includes(item.originalCategory || item.category))
+  );
+  const groups = [...populatedGroups, ...extraGroups];
+  if (activeCategory !== "All" && !groups.some(group => group.key === activeCategory)) {
+    activeCategory = "All";
+  }
   host.innerHTML = `
     <button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All">
       <span>🛍️</span><b>${tr("सभी सामान","All")}</b>
@@ -365,8 +369,8 @@ function getPackPrice(p, grams) {
 }
 
 function productOrderReady(p, amount = 0) {
-  const price = isMeasuredProduct(p) ? getMeasuredPrice(p, amount || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams)) : Number(p.price);
-  return Number.isFinite(price) && price > 0 && Number(p.stock) > 0;
+  // Inquiry-first storefront: price and availability are confirmed by the shop on WhatsApp.
+  return Boolean(p);
 }
 
 /* SHOW PRODUCTS */
@@ -411,10 +415,6 @@ function renderProducts() {
       ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams || 250))
       : 0;
 
-    const price = measured
-      ? getMeasuredPrice(p, defaultPack)
-      : Number(p.price) > 0 ? Number(p.price) : null;
-
     const image = p.image || "https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store";
 
     return `
@@ -430,7 +430,7 @@ function renderProducts() {
           <div class="product-category">${categoryLabel(p.category)}</div>
           ${p.brand ? `<div class="brand-name">${p.brand}</div>` : ""}
 
-          <h3>${currentLang === "hi" ? p.nameHi : p.name}</h3>
+          <h3>${currentLang === "hi" ? (p.nameHi || p.name) : p.name}</h3>
 
           <p>${p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn)}</p>
 
@@ -452,8 +452,8 @@ function renderProducts() {
           }
 
           <div class="product-bottom">
-            <span class="${price ? "price-tag" : "price-pending"}" id="price-${p.id}">
-              ${price ? money(price) : tr("कीमत जल्द जोड़ी जाएगी", "Price coming soon")}
+            <span class="price-pending" id="price-${p.id}">
+              ${tr("भाव पूछें", "Price on Request")}
             </span>
             <button class="add-btn" onclick="addToCart('${p.id}')" ${productOrderReady(p, defaultPack) ? "" : "disabled"}>
               ${productOrderReady(p, defaultPack) ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon")}
@@ -466,18 +466,12 @@ function renderProducts() {
 
   list.filter(isMeasuredProduct).forEach(p => {
     const el = $("#pack-" + p.id);
-
     if (el) {
       el.addEventListener("change", () => {
-        const amount = Number(el.value);
-        const price = getMeasuredPrice(p, amount);
-        $("#price-" + p.id).textContent =
-          price ? money(price) : tr("कीमत जल्द जोड़ी जाएगी", "Price coming soon");
         const addButton = el.closest(".product-info")?.querySelector(".add-btn");
         if (addButton) {
-          const ready = productOrderReady(p, amount);
-          addButton.disabled = !ready;
-          addButton.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon");
+          addButton.disabled = false;
+          addButton.textContent = tr("＋ जोड़ें", "＋ Add");
         }
       });
     }
@@ -496,17 +490,6 @@ function addToCart(id) {
   const key = id + (amount ? "|" + amount : "");
   const current = cart[key] || 0;
 
-  const stockLimit = isMeasuredProduct(p)
-    ? Math.floor((p.stock * 1000) / amount)
-    : p.stock;
-
-  if (current >= stockLimit) {
-    alert(tr(
-      "इस सामान का उपलब्ध स्टॉक पूरा हो गया है।",
-      "Available stock limit reached for this item."
-    ));
-    return;
-  }
 
   cart[key] = current + 1;
   renderCart();
@@ -534,72 +517,28 @@ function cartEntries() {
   }).filter(x => x.p);
 }
 
-function calc() {
-  const rows = cartEntries();
-
-  const known = rows.every(x =>
-    isMeasuredProduct(x.p)
-      ? getMeasuredPrice(x.p, x.grams) > 0
-      : Number(x.p.price) > 0
-  );
-
-  const subtotal = rows.reduce((s, x) =>
-    s + (
-      isMeasuredProduct(x.p)
-        ? (getMeasuredPrice(x.p, x.grams) || 0)
-        : (Number(x.p.price) || 0)
-    ) * x.qty, 0
-  );
-
-  const service = known
-    ? (subtotal <= 250 ? 30 : subtotal <= 499 ? 15 : 0)
-    : null;
-
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const night = (minutes >= 1380 || minutes < 360) ? 30 : 0;
-
-  return {
-    rows,
-    known,
-    subtotal,
-    service,
-    night,
-    total: known ? subtotal + service + night : null
-  };
-}
-
 function renderCart() {
-  const c = calc();
-  const count = c.rows.reduce((s, x) => s + x.qty, 0);
+  const rows = cartEntries();
+  const count = rows.reduce((sum, item) => sum + item.qty, 0);
 
   $("#cartCount").textContent = count;
   $("#cartSubtitle").textContent = count + " " + tr("सामान", "items");
 
-  $("#cartItems").innerHTML = c.rows.length
-    ? c.rows.map(({p, qty, grams, key}) => {
-        const unitPrice = isMeasuredProduct(p)
-          ? getMeasuredPrice(p, grams)
-          : Number(p.price);
-
-        return `
-          <div class="cart-row">
-            <img src="${p.image || ""}" alt="">
-            <div class="item-name">
-              ${currentLang === "hi" ? p.nameHi : p.name}
-              <small>
-                ${grams ? measuredLabel(p, grams) : "1 PC"} ·
-                ${unitPrice ? money(unitPrice) : "Price to be confirmed"}
-              </small>
-            </div>
-            <div class="qty">
-              <button onclick="changeQty('${key}',-1)">−</button>
-              <b>${qty}</b>
-              <button onclick="changeQty('${key}',1)">+</button>
-            </div>
+  $("#cartItems").innerHTML = rows.length
+    ? rows.map(({p, qty, grams, key}) => `
+        <div class="cart-row">
+          <img src="${p.image || ""}" alt="">
+          <div class="item-name">
+            ${currentLang === "hi" ? (p.nameHi || p.name) : p.name}
+            <small>${grams ? measuredLabel(p, grams) : "1 PC"} · ${tr("भाव पूछें", "Price on request")}</small>
           </div>
-        `;
-      }).join("")
+          <div class="qty">
+            <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
+            <b>${qty}</b>
+            <button onclick="changeQty('${key}',1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+      `).join("")
     : `
       <div class="empty-cart">
         🛒
@@ -608,16 +547,8 @@ function renderCart() {
       </div>
     `;
 
-  $("#subtotal").textContent =
-    c.known ? money(c.subtotal) : tr("बाद में तय होगा", "To be confirmed");
-
-  $("#serviceFee").textContent =
-    c.known ? money(c.service) : tr("कीमत के बाद", "After prices are added");
-
-  $("#nightFee").textContent = money(c.night);
-
-  $("#grandTotal").textContent =
-    c.known ? money(c.total) : tr("कीमत की पुष्टि बाकी", "Price confirmation pending");
+  const sendButton = $("#placeOrder");
+  if (sendButton) sendButton.disabled = !rows.length;
 }
 
 function closeCart() {
@@ -627,18 +558,10 @@ function closeCart() {
 
 /* WHATSAPP ORDER */
 function placeOrder() {
-  if (!acceptingOrders) {
-    alert("Temporarily Not Accepting Orders. Please try again after some time.");
-    return;
-  }
-  const c = calc();
+  const rows = cartEntries();
 
-  if (!c.rows.length) {
+  if (!rows.length) {
     alert(tr("पहले Cart में सामान जोड़ें।", "Please add items to your cart first."));
-    return;
-  }
-  if (!c.known || c.rows.some(x => !productOrderReady(x.p, x.grams))) {
-    alert(tr("इस Cart के कुछ सामान की कीमत या स्टॉक अभी कन्फर्म नहीं है। कृपया Admin Panel में सही Price और Stock अपडेट होने के बाद ऑर्डर करें।", "Some cart items do not have a confirmed price or available stock yet. Please order after the store updates their price and stock."));
     return;
   }
 
@@ -646,11 +569,8 @@ function placeOrder() {
   const phone = $("#customerPhone").value.trim();
   const address = $("#customerAddress").value.trim();
 
-  if (!name || !phone || !address) {
-    alert(tr(
-      "कृपया नाम, मोबाइल नंबर और डिलीवरी पता भरें।",
-      "Please enter your name, mobile number and delivery address."
-    ));
+  if (!name || !phone) {
+    alert(tr("कृपया अपना नाम और मोबाइल नंबर भरें।", "Please enter your name and mobile number."));
     return;
   }
 
@@ -659,50 +579,32 @@ function placeOrder() {
     return;
   }
 
-  const selectedPayment = document.querySelector('input[name="payment"]:checked');
-  if (!selectedPayment) {
-    alert("Please select a payment method.");
-    return;
-  }
-  const pay = selectedPayment.value;
-  if (pay === "Cash on Delivery" && !acceptingCOD) {
-    alert("Cash on Delivery is currently unavailable. Please choose UPI.");
-    return;
-  }
-
-  const lines = c.rows.map(x => {
-    const unitPrice = isMeasuredProduct(x.p)
-      ? getMeasuredPrice(x.p, x.grams)
-      : Number(x.p.price);
-
-    const unit = x.grams ? measuredLabel(x.p, x.grams) : "1 PC";
-
-    return `• ${currentLang === "hi" ? x.p.nameHi : x.p.name} (${unit}) × ${x.qty} — ${unitPrice ? money(unitPrice * x.qty) : "Price pending"}`;
+  const lines = rows.map((item, index) => {
+    const unit = item.grams ? measuredLabel(item.p, item.grams) : "1 PC";
+    const productName = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
+    return `${index + 1}. ${productName} (${unit}) × ${item.qty}`;
   }).join("\n");
 
   const msg =
-`*NEW ORDER - INDRA PROVISION STORE*
+`*NEW PRODUCT PRICE INQUIRY - INDRA PROVISION STORE*
 
 Customer: ${name}
-Mobile: ${phone}
-Address: ${address}
+Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
 
-*Items:*
+*Requested Products:*
 ${lines}
 
-Items Subtotal: ${c.known ? money(c.subtotal) : "Price confirmation pending"}
-Service Charge: ${c.known ? money(c.service) : "To be calculated after prices are confirmed"}
-Late Night Fee: ${money(c.night)}
-*Total: ${c.known ? money(c.total) : "Shop to confirm"}*
-Payment: ${pay}${pay === "UPI" ? " (Payment verification pending)" : ""}
+Please share:
+1. Current price and availability of each requested product.
+2. Rates of alternative brands/companies for comparable size or quantity.
+3. Best available options.
 
-Please confirm item availability and final bill.
-— Website order`;
+This is a price inquiry only. I will confirm the order after reviewing the prices.
+— Indra Provision Store Website`;
 
-  window.open(
-    `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`,
-    "_blank"
-  );
+  const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  const opened = window.open(waUrl, "_blank");
+  if (!opened) window.location.href = waUrl;
 }
 
 /* EVENT LISTENERS */
@@ -716,18 +618,6 @@ $("#cartOpen").onclick = () => {
 $("#cartClose").onclick = closeCart;
 $("#drawerBackdrop").onclick = closeCart;
 $("#placeOrder").onclick = placeOrder;
-
-document.querySelectorAll('input[name="payment"]').forEach(r => {
-  r.addEventListener("change", () => {
-    $("#upiBox").hidden = r.value !== "UPI" || !r.checked;
-  });
-});
-
-$("#copyUpi").onclick = () => {
-  navigator.clipboard?.writeText(upiId)
-    .then(() => alert("UPI ID copied"))
-    .catch(() => alert(upiId));
-};
 
 $("#welcomeClose").onclick =
 $("#welcomeContinue").onclick = () => {

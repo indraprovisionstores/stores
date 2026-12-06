@@ -17,6 +17,12 @@ function money(n) {
   return "₹" + Number(n || 0).toLocaleString("en-IN");
 }
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
 function tr(hi, en) {
   return currentLang === "hi" ? hi : en;
 }
@@ -31,10 +37,12 @@ function connectSupabase() {
     return false;
   }
 
-  supabaseClient = window.supabase.createClient(
-    window.INDRA_SUPABASE_URL,
-    window.INDRA_SUPABASE_ANON_KEY
-  );
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(
+      window.INDRA_SUPABASE_URL,
+      window.INDRA_SUPABASE_ANON_KEY
+    );
+  }
 
   return true;
 }
@@ -358,8 +366,9 @@ function getPackPrice(p, grams) {
 
   let value = base * grams / baseGrams;
 
+  const category = String(p.category || p.originalCategory || "").toLowerCase();
   if (
-    p.category === "Vegetables" &&
+    (category.includes("vegetable") || category.includes("fresh produce")) &&
     grams === 10000
   ) {
     value *= 0.90;
@@ -421,22 +430,22 @@ function renderProducts() {
       <article class="product-card">
         <div class="product-image">
           <img loading="lazy"
-            src="${image}"
-            alt="${p.name}"
+            src="${escapeHTML(image)}"
+            alt="${escapeHTML(p.name)}"
             onerror="this.onerror=null;this.src='https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store'">
         </div>
 
         <div class="product-info">
-          <div class="product-category">${categoryLabel(p.category)}</div>
-          ${p.brand ? `<div class="brand-name">${p.brand}</div>` : ""}
+          <div class="product-category">${escapeHTML(categoryLabel(p.category))}</div>
+          ${p.brand ? `<div class="brand-name">${escapeHTML(p.brand)}</div>` : ""}
 
-          <h3>${currentLang === "hi" ? (p.nameHi || p.name) : p.name}</h3>
+          <h3>${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}</h3>
 
-          <p>${p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn)}</p>
+          <p>${escapeHTML(p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn))}</p>
 
           ${
             packSku
-              ? `<div class="pack-size-badge">${p.packSize}</div>`
+              ? `<div class="pack-size-badge">${escapeHTML(p.packSize)}</div>`
               : measured
               ? `<label class="pack-label">
                   ${isVolumeProduct(p) ? tr("मात्रा चुनें", "Choose volume") : tr("वजन चुनें", "Choose weight")}
@@ -527,10 +536,10 @@ function renderCart() {
   $("#cartItems").innerHTML = rows.length
     ? rows.map(({p, qty, grams, key}) => `
         <div class="cart-row">
-          <img src="${p.image || ""}" alt="">
+          <img src="${escapeHTML(p.image || "")}" alt="">
           <div class="item-name">
-            ${currentLang === "hi" ? (p.nameHi || p.name) : p.name}
-            <small>${grams ? measuredLabel(p, grams) : "1 PC"} · ${tr("भाव पूछें", "Price on request")}</small>
+            ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
+            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${tr("भाव पूछें", "Price on request")}</small>
           </div>
           <div class="qty">
             <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
@@ -580,7 +589,7 @@ function placeOrder() {
   }
 
   const lines = rows.map((item, index) => {
-    const unit = item.grams ? measuredLabel(item.p, item.grams) : "1 PC";
+    const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
     const productName = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
     return `${index + 1}. ${productName} (${unit}) × ${item.qty}`;
   }).join("\n");

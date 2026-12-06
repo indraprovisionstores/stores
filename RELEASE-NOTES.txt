@@ -1,20 +1,24 @@
-INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS STOREFRONT
+INDRA MART — FINAL STOREFRONT PATCH
+Date: 06 December 2026
 
-- Reworked the storefront into a clean, mobile-first quick-commerce layout inspired by Blinkit's shopping flow.
-- Added discoverable category groups for fresh produce, grocery, dairy, snacks, dry fruits, personal care/beauty, baby care, home/kitchen, cleaning, pooja, electronics/appliances, mobile accessories, fashion/footwear, bags, books/stationery, furniture/decor, health/wellness, pet supplies and electrical.
-- Added responsive category photography fallbacks for broad department tiles.
-- Preserved the existing Supabase project configuration, admin panel files, product loading, cart, store controls, payment selection and WhatsApp order workflow.
-- Direct add-to-cart is enabled only when a product has a positive price and available stock. Unpriced or out-of-stock items are visibly marked Coming soon and cannot be submitted as confirmed orders.
-- The current product database remains the source of actual product records. Empty category tiles are department navigation placeholders; they do not mean JioMart's live inventory has been imported.
-- No Supabase rows are deleted or modified by these website files.
+- Applied INDRA MART customer-facing branding while retaining Indra Provision Store as the store identity.
+- Restored the welcome popup by removing the CSS rule that forcibly hid it.
+- Preserved the inquiry-first WhatsApp flow: customers request prices and availability; this is not an automatically confirmed order.
+- Fixed cart labels for fixed-size catalogue SKUs so their pack size is shown instead of the generic 1 PC label.
+- Applied the 10 kg discount condition to vegetable/fresh-produce category naming variants.
+- Reused a single Supabase client instead of recreating it during status and product loading.
+- Escaped catalogue text and image attributes before inserting them into storefront HTML.
+- Updated browser theme color and cache-busting stylesheet version.
+- Preserved Supabase configuration, Admin Panel, policies, UPI QR image, product catalogue and official website URL.
 
+IMPORTANT
+- This package has not been uploaded to GitHub Pages.
+- Supabase database import remains a separate manual step.
+- The provided 644-row CSV still has blank prices and stock 0; verify inventory and prices before importing.
+- WhatsApp inquiry requires the customer to press Send and the shop to reply manually.
 
-REVIEW UPDATE — 2026-12-06
-- Empty category tiles are now hidden dynamically; categories appear only when loaded products exist.
-- Grocery & Staples remains visible because the current supplied product data includes Grocery Items / Daily Essentials records.
-- Product prices are hidden as "Price on Request".
-- Customers can add active products to the cart even when price or stock is not entered.
-- Checkout is now a WhatsApp price inquiry: the message is prefilled to 918733042025 with customer name, mobile, optional address, product names, selected sizes and quantities.
-- The message asks the store for current price, availability and alternative brand/company rates. It clearly says this is an inquiry, not a confirmed order.
-- Removed payment selection and price totals from the inquiry stage; payment/order confirmation happens after the customer accepts the quote.
-- No Supabase database rows are deleted or modified by these front-end changes.
+PWA ADDITION
+- Added installable PWA manifest and app icons.
+- Added service worker with app-shell caching and navigation fallback.
+- Kept Supabase API/Auth/Storage requests network-only; live data is not cached.
+- Added browser install prompt button when supported.

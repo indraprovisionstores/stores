@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c831f">
 <meta name="description" content="INDRA MART by Indra Provision Store - Fresh fruits, vegetables, grocery, dairy, snacks and daily essentials in Varsamedi, Anjar.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/indra-mart-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="google-site-verification" content="NvHLdStVINyiZB8_XvgWW2kn0XW87ebUVvk8kC-onUc" />
 
@@ -33,6 +38,7 @@
   </div>
 
   <div class="header-actions">
+    <button class="lang-toggle" id="installAppBtn" type="button" hidden>⬇ Install App</button>
     <button class="lang-toggle" id="langToggle" aria-label="Change language">हिंदी</button>
     <button class="cart-head" id="cartOpen">🛒 <span data-hi="Cart" data-en="Cart">Cart</span> <b id="cartCount">0</b></button>
   </div>
@@ -173,6 +179,41 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="app.js?v=20261206-inquiry1"></script>
+<script>
+/* INDRA MART PWA install + service worker */
+(() => {
+  let installPrompt = null;
+  const installButton = document.getElementById("installAppBtn");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  if (installButton && !isStandalone) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+  }
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+        .catch(error => console.warn("PWA service worker registration failed:", error));
+    });
+  }
+})();
+</script>
 
 </body>
   </html>

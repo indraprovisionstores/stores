@@ -42,3 +42,12 @@ WhatsApp: 8733042025
 Admin email: Indraprovisionstores@gmail.com
 Location text: Varsamedi, Anjar
 Official website URL: https://indraprovisionstores.github.io/stores/
+
+PWA / MOBILE APP UPDATE
+- Added manifest.json, service-worker.js and installable app icons in /icons/.
+- PWA install prompt appears when the browser supports beforeinstallprompt.
+- Service worker caches the app shell only. Supabase REST/Auth/Storage calls are not cached.
+- Offline mode can show the storefront shell and cached files; live inventory, account and data updates still need internet.
+- GitHub Pages must be served over HTTPS. Upload ALL files and the icons folder to the repository root.
+- After deployment, open the website in Chrome on Android and use the browser menu > Install app / Add to Home screen.
+- PWA does not automatically publish the app to Google Play. Android packaging and Play Store release are a later, separate step.

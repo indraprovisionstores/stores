@@ -74,7 +74,7 @@ function applyStoreStatus(isOpen, codEnabled = true) {
   const orderButton = $("#placeOrder");
   if (orderButton) {
     orderButton.disabled = false;
-    orderButton.textContent = tr("WhatsApp पर Price Inquiry भेजें ↗", "Send Price Inquiry on WhatsApp ↗");
+    orderButton.textContent = tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
   }
 
   const codOption = $("#codPaymentOption");
@@ -122,7 +122,7 @@ async function loadProducts() {
         category: canonicalCategory(p.category || "Other")
       }));
     } else {
-      const dbProducts = (data || []).map(p => {
+      const dbProducts = (data || []).filter(p => localMap.has(norm(p.name_en || p.name_hi || ""))).map(p => {
         const name = p.name_en || p.name_hi || "Product";
         const local = localMap.get(norm(name)) || {};
         const originalCategory = p.category || local.category || "Other";
@@ -378,8 +378,7 @@ function getPackPrice(p, grams) {
 }
 
 function productOrderReady(p, amount = 0) {
-  // Inquiry-first storefront: price and availability are confirmed by the shop on WhatsApp.
-  return Boolean(p);
+  return Boolean(p) && (p.price === null || p.price === undefined || Number(p.price) > 0);
 }
 
 /* SHOW PRODUCTS */
@@ -461,8 +460,8 @@ function renderProducts() {
           }
 
           <div class="product-bottom">
-            <span class="price-pending" id="price-${p.id}">
-              ${tr("भाव पूछें", "Price on Request")}
+            <span class="product-price" id="price-${p.id}">
+              ${p.price != null && Number(p.price) > 0 ? money(p.price) : tr("कीमत जल्द अपडेट होगी", "Price updating")}
             </span>
             <button class="add-btn" onclick="addToCart('${p.id}')" ${productOrderReady(p, defaultPack) ? "" : "disabled"}>
               ${productOrderReady(p, defaultPack) ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon")}
@@ -539,7 +538,7 @@ function renderCart() {
           <img src="${escapeHTML(p.image || "")}" alt="">
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
-            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${tr("भाव पूछें", "Price on request")}</small>
+            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${p.price != null && Number(p.price) > 0 ? money(p.price) : tr("कीमत जल्द अपडेट होगी", "Price updating")}</small>
           </div>
           <div class="qty">
             <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
@@ -591,11 +590,11 @@ function placeOrder() {
   const lines = rows.map((item, index) => {
     const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
     const productName = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
-    return `${index + 1}. ${productName} (${unit}) × ${item.qty}`;
+    return `${index + 1}. ${productName} (${unit}) × ${item.qty} — ${item.p.price != null ? money(Number(item.p.price) * item.qty) : "Price to confirm"}`;
   }).join("\n");
 
   const msg =
-`*NEW PRODUCT PRICE INQUIRY - INDRA PROVISION STORE*
+`*NEW ORDER - INDRA MART*
 
 Customer: ${name}
 Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
@@ -603,12 +602,7 @@ Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
 *Requested Products:*
 ${lines}
 
-Please share:
-1. Current price and availability of each requested product.
-2. Rates of alternative brands/companies for comparable size or quantity.
-3. Best available options.
-
-This is a price inquiry only. I will confirm the order after reviewing the prices.
+Please confirm availability and delivery for this order. Prices shown are MRP from the supplied product list.
 — Indra Provision Store Website`;
 
   const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;

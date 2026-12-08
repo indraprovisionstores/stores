@@ -8,6 +8,7 @@ let products = [];
 let acceptingOrders = true;
 let acceptingCOD = true;
 
+const MIN_ORDER_VALUE = 199;
 const whatsappNumber = "918733042025";
 const upiIds = ["indraprovisionstores@okhdfcbank", "indraprovisionstores@oksbi", "indraprovisionstores@okicici"];
 
@@ -34,6 +35,16 @@ function cleanStoreText(value) {
 
 function cleanDescription(value) {
   return cleanStoreText(value);
+}
+
+// Reject catalogue stock photos that were reused across unrelated branded SKUs.
+// Keep uploaded/admin images and verified matching product images.
+function resolveProductImage(name, dbImage, localImage, packSize = "") {
+  const url = String(dbImage || localImage || "").trim();
+  if (!url) return "";
+  if (packSize && /images\.unsplash\.com/i.test(url)) return "";
+  if (/bbassets\.com/i.test(url) && !/Aashirvaad Shudh Chakki Atta/i.test(String(name || ""))) return "";
+  return url;
 }
 
 function validPrice(value) {
@@ -187,7 +198,7 @@ async function loadProducts() {
           category: canonicalCategory(originalCategory),
           price: resolvedPrice(p.price, mrpMap[norm(name)] ?? local.price),
           stock: Number(p.stock ?? local.stock ?? 0),
-          image: p.image_url || local.image || "",
+          image: resolveProductImage(name, p.image_url, local.image, p.pack_size || local.packSize || ""),
           sellingType: p.selling_type || local.sellingType || "piece",
           baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
           baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
@@ -481,15 +492,14 @@ function renderProducts() {
       ? (isVolumeProduct(p) ? Number(p.baseUnitMl || 1000) : Number(p.baseUnitGrams || 250))
       : 0;
 
-    const image = p.image || "https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store";
+    const image = p.image || "";
 
     return `
       <article class="product-card">
         <div class="product-image">
-          <img loading="lazy"
-            src="${escapeHTML(image)}"
-            alt="${escapeHTML(p.name)}"
-            onerror="this.onerror=null;this.src='https://placehold.co/600x400/fff2e7/f06a0b?text=Indra+Store'">
+          ${image
+            ? `<img loading="lazy" src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.onerror=null;this.closest('.product-image').innerHTML='<div class=\"photo-placeholder\"><span>🛍️</span><small>Photo coming soon</small></div>'">`
+            : `<div class="photo-placeholder"><span>🛍️</span><small>${tr("सही फोटो जल्द आएगी", "Correct photo coming soon")}</small></div>`}
         </div>
 
         <div class="product-info">
@@ -593,7 +603,7 @@ function renderCart() {
   $("#cartItems").innerHTML = rows.length
     ? rows.map(({p, qty, grams, key}) => `
         <div class="cart-row">
-          <img src="${escapeHTML(p.image || "")}" alt="">
+          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="">` : `<div class="cart-image-placeholder">🛍️</div>`}
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
             <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${cartUnitPrice({p, grams}) === null ? tr("भाव पूछें", "Price on request") : money(cartUnitPrice({p, grams}) * qty)}</small>
@@ -621,14 +631,25 @@ function renderCart() {
       <div class="summary-line"><span>${tr("Service Charge", "Service Charge")} (${totals.subtotal <= 400 ? "10%" : "8%"})</span><b>${money(totals.serviceCharge)}</b></div>
       <div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>
       <div class="summary-line total"><span>${tr("कुल रकम", "Grand Total")}</span><b>${money(totals.grandTotal)}</b></div>
-    ` : `<p class="fee-note">${tr("कुछ सामान की MRP अभी उपलब्ध नहीं है। कुल रकम और चार्ज कीमत मिलने के बाद दिखेंगे।", "MRP is not available for some items yet. Total and service charges will appear once all product prices are available.")}</p>`;
+    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; कीमत मिलने के बाद ₹199 या उससे अधिक का ऑर्डर confirm कर सकते हैं।", "Some product prices are not available yet. Request prices on WhatsApp; once confirmed, the order must be ₹199 or more.")}</p>`;
+    if (totals.pricesKnown && totals.subtotal < MIN_ORDER_VALUE) {
+      summary.insertAdjacentHTML("beforeend", `<p class="fee-note minimum-order-note">${tr(`Minimum order ₹${MIN_ORDER_VALUE} है। Order करने के लिए ₹${money(MIN_ORDER_VALUE - totals.subtotal)} का और सामान जोड़ें।`, `Minimum order is ₹${MIN_ORDER_VALUE}. Add ${money(MIN_ORDER_VALUE - totals.subtotal)} more products to place an order.`)}</p>`);
+    } else {
+      summary.insertAdjacentHTML("beforeend", `<p class="fee-note minimum-order-note">${tr(`Minimum order: ₹${MIN_ORDER_VALUE} (delivery charge अलग)।`, `Minimum order: ₹${MIN_ORDER_VALUE} (delivery charge excluded).`)}</p>`);
+    }
   }
   const nightNote = $("#nightChargeNote");
   if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 8 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 8 AM.") : tr("सुबह 8 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 8 AM to 9 PM.");
   const payButton = $("#payWithUpi");
-  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown;
+  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown || totals.subtotal < MIN_ORDER_VALUE;
   const sendButton = $("#placeOrder");
-  if (sendButton) sendButton.disabled = !rows.length;
+  if (sendButton) {
+    sendButton.disabled = !rows.length;
+    const hasPendingPrice = rows.some(item => cartUnitPrice(item) === null);
+    sendButton.textContent = hasPendingPrice
+      ? tr("WhatsApp पर भाव पूछें ↗", "Request Price on WhatsApp ↗")
+      : tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
+  }
 }
 
 function closeCart() {
@@ -642,6 +663,12 @@ function placeOrder() {
 
   if (!rows.length) {
     alert(tr("पहले Cart में सामान जोड़ें।", "Please add items to your cart first."));
+    return;
+  }
+
+  const totals = cartTotals(rows);
+  if (totals.pricesKnown && totals.subtotal < MIN_ORDER_VALUE) {
+    alert(tr(`Minimum order ₹${MIN_ORDER_VALUE} है। कृपया ₹${money(MIN_ORDER_VALUE - totals.subtotal)} का और सामान जोड़ें।`, `Minimum order is ₹${MIN_ORDER_VALUE}. Please add ${money(MIN_ORDER_VALUE - totals.subtotal)} more products.`));
     return;
   }
 
@@ -660,7 +687,6 @@ function placeOrder() {
   }
 
   renderCart();
-  const totals = cartTotals(rows);
   const payment = document.querySelector('input[name="payment"]:checked')?.value || "Cash on Delivery";
   const selectedUpi = $("#upiSelect")?.value || upiIds[0];
   const lines = rows.map((item, index) => {
@@ -674,7 +700,7 @@ function placeOrder() {
     : "\nSome product MRP values are pending; final total will be confirmed by the store.";
 
   const msg =
-`*NEW ORDER - INDRA PROVISION STORE*
+`${totals.pricesKnown ? "*NEW ORDER - INDRA PROVISION STORE*" : "*PRICE / AVAILABILITY INQUIRY - INDRA PROVISION STORE*"}
 
 Customer: ${name}
 Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
@@ -682,6 +708,7 @@ Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
 *Products:*
 ${lines}
 ${bill}
+${totals.pricesKnown ? `Minimum Order: ₹${MIN_ORDER_VALUE} (product subtotal; delivery/other charges excluded)` : `Minimum Order for confirmed order: ₹${MIN_ORDER_VALUE} after prices are confirmed.`}
 
 Payment Method: ${payment}${payment === "UPI" ? `\nUPI ID selected: ${selectedUpi}` : ""}
 ${payment === "UPI" ? "Please verify UPI payment manually before dispatch." : "Cash on Delivery requested."}

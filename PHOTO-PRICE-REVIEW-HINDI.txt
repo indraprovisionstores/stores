@@ -1,0 +1,18 @@
+INDRA MART — PHOTO + PRICE REQUEST REVIEW
+
+जाँची गई फाइल: INDRA-Provision-Store-Minimum-Order-199.zip
+कुल catalog rows: 644
+सभी 644 rows में price खाली है और stock 0 है (इस ZIP की CSV के अनुसार)।
+फोटो: केवल 14 अलग image URLs 644 products में reuse हुए थे।
+
+किए गए सुधार:
+1. Packaged/branded catalogue rows में बार-बार reuse की गई Unsplash stock photos हटाई गईं।
+2. केवल Aashirvaad Shudh Chakki Atta से मेल खाती BigBasket image सुरक्षित रखी गई; बाकी mismatched BigBasket use हटाया।
+3. जहाँ verified product photo नहीं है, वहाँ गलत फोटो की जगह “Correct photo coming soon” placeholder दिखेगा।
+4. Cart में भी missing image का टूटा हुआ icon नहीं दिखेगा।
+5. Missing price वाले cart के लिए WhatsApp button “Request Price on WhatsApp” दिखेगा और संदेश PRICE / AVAILABILITY INQUIRY होगा।
+6. सभी prices ज्ञात होने पर ₹199 से कम subtotal का confirmed order block होगा। Unknown prices होने पर customer केवल price inquiry भेज सकेगा; final order ₹199 minimum के अधीन रहेगा।
+7. Supabase config, UPI QR, Admin files और official URL नहीं बदले।
+
+महत्वपूर्ण सीमा:
+यह ZIP live Supabase database export नहीं है। Live DB में मौजूद image_url को app runtime पर filter किया गया है; नई exact branded photos लगाने के लिए प्रत्येक SKU की सत्यापित फोटो/source की जरूरत है। इस package में अनुमानित या गलत branded photos नहीं जोड़ी गईं।

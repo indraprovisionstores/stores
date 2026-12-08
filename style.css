@@ -588,3 +588,10 @@ footer{background:#153c24}
 /* High-contrast product pricing on the dark product cards */
 .product-card .price-tag{color:#ffe08a!important;font-size:15px!important;font-weight:900!important;letter-spacing:.15px;text-shadow:0 1px 0 #000!important;opacity:1!important}
 .product-card .price-pending{color:#ffffff!important;font-weight:800!important;opacity:1!important}
+
+
+/* Honest product-photo placeholder: never show a mismatched stock image. */
+.photo-placeholder{width:100%;height:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#f7f8f5,#edf2eb);color:#718071;text-align:center}
+.photo-placeholder span{font-size:38px;line-height:1}
+.photo-placeholder small{font-size:10px;font-weight:700;letter-spacing:.2px}
+.cart-image-placeholder{width:58px;height:58px;flex:0 0 58px;border-radius:10px;background:#f1f5ef;display:grid;place-items:center;font-size:25px}

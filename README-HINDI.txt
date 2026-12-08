@@ -10,13 +10,13 @@ WHAT THIS PACKAGE CONTAINS
 STOREFRONT REVIEW UPDATE
 - Category tiles now appear only when at least one loaded product belongs to that category.
 - Empty categories are hidden automatically. Grocery & Staples remains visible because product records exist in Grocery Items / Daily Essentials.
-- Products display "Price on Request" rather than requiring a pre-entered price.
+- Products display available MRP values; SKUs without a verified MRP continue to show "Price on Request".
 - Customers can add an active product to the cart even when price or stock has not been entered.
 - Customer enters name and mobile number; delivery address is optional.
 - The WhatsApp link opens a pre-filled message to 918733042025 (8733042025). The message includes customer details, product names, pack/size and quantities.
 - The message asks the store to share current price, availability and alternative brand/company rates. Customer only needs to press Send in WhatsApp.
 - This is a price inquiry, not a confirmed order. Confirm the final order only after the customer accepts the quoted price.
-- Payment selection and totals are intentionally not collected during the inquiry stage.
+- Checkout displays the bill and supports UPI / Cash on Delivery. UPI payments are manually verified by the store.
 
 IMPORTANT — PRODUCT DATA / JIOMART
 - The supplied CSV contains 644 catalog records. All 644 CSV price fields are blank and stock values are 0.
@@ -51,3 +51,16 @@ PWA / MOBILE APP UPDATE
 - GitHub Pages must be served over HTTPS. Upload ALL files and the icons folder to the repository root.
 - After deployment, open the website in Chrome on Android and use the browser menu > Install app / Add to Home screen.
 - PWA does not automatically publish the app to Google Play. Android packaging and Play Store release are a later, separate step.
+
+
+नया Checkout अपडेट (8 Dec 2026)
+- Product price अब उपलब्ध MRP होने पर dark/clear style में दिखेगा।
+- Cart में Product Total, Service Charge, Night Charge और Grand Total दिखेंगे।
+- ₹400 तक Service Charge 10%; ₹400 से अधिक पर पूरे Product Total का 8%।
+- India time के अनुसार रात 9 बजे से सुबह 8 बजे तक ₹30 Night Charge।
+- UPI और Cash on Delivery दोनों विकल्प; तीन UPI IDs चयन योग्य हैं। UPI app link चुनी गई ID और ज्ञात कुल रकम के साथ खुलेगा।
+- UPI payment दुकान द्वारा manually verify करना होगा।
+- उपलब्ध PDF से केवल स्पष्ट रूप से match हुए 30 SKU के MRP जोड़े गए हैं। बाकी products पर MRP match न होने तक Price on Request दिखेगा; कोई अनुमानित कीमत नहीं भरी गई।
+- Product descriptions से D Mart / DMart text display के समय हटाया जाता है।
+
+GitHub Pages पर अपडेट के लिए ZIP extract करके stores-main folder की सभी files repository root में replace/upload करें। Supabase database को यह बदलाव सीधे modify नहीं करता।

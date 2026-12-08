@@ -147,9 +147,28 @@
   <div id="cartItems" class="cart-items"></div>
 
   <div class="cart-summary">
-    <div class="inquiry-note">
-      <strong data-hi="कीमत की जानकारी WhatsApp पर मिलेगी" data-en="Get prices on WhatsApp">कीमत की जानकारी WhatsApp पर मिलेगी</strong>
-      <p data-hi="आपके चुने हुए सामान की सूची दुकान को भेजें। हम उपलब्धता, सही कीमत और दूसरी कंपनियों के विकल्प बताएँगे।" data-en="Send your selected products to the store. We will reply with availability, prices and alternative brands.">आपके चुने हुए सामान की सूची दुकान को भेजें। हम उपलब्धता, सही कीमत और दूसरी कंपनियों के विकल्प बताएँगे।</p>
+    <div class="bill-summary" id="billSummary"><p class="fee-note">Product prices and charges will appear here.</p></div>
+    <small class="fee-note" id="nightChargeNote">Night charge is calculated automatically by order time.</small>
+    <div class="form-field payment-field">
+      <label data-hi="Payment का तरीका चुनें" data-en="Choose Payment Method">Payment का तरीका चुनें</label>
+      <div class="payment-options">
+        <label><input type="radio" name="payment" value="UPI"> UPI</label>
+        <label id="codPaymentOption"><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
+      </div>
+    </div>
+    <div class="upi-box" id="upiBox" hidden>
+      <div class="upi-details">
+        <label for="upiSelect">Select UPI ID</label>
+        <select id="upiSelect">
+          <option value="indraprovisionstores@okhdfcbank">HDFC Bank UPI</option>
+          <option value="indraprovisionstores@oksbi">SBI UPI</option>
+          <option value="indraprovisionstores@okicici">ICICI Bank UPI</option>
+        </select>
+        <p id="upiIdText">indraprovisionstores@okhdfcbank</p>
+        <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
+        <button type="button" class="copy-btn" id="payWithUpi">Open UPI App</button>
+        <small>UPI payment is manually verified by the store before dispatch.</small>
+      </div>
     </div>
 
     <div class="form-field">
@@ -167,8 +186,8 @@
       <textarea id="customerAddress" placeholder="पूरा पता लिखें (वैकल्पिक)" data-placeholder-hi="पूरा पता लिखें (वैकल्पिक)" data-placeholder-en="Enter address (optional)"></textarea>
     </div>
 
-    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर Price Inquiry भेजें ↗" data-en="Send Price Inquiry on WhatsApp ↗">WhatsApp पर Price Inquiry भेजें ↗</button>
-    <small class="send-note" data-hi="WhatsApp खुलेगा और आपका मैसेज पहले से लिखा मिलेगा। आपको सिर्फ Send दबाना है। यह अभी Price Inquiry है, Confirmed Order नहीं।" data-en="WhatsApp will open with your message ready. Just tap Send. This is a price inquiry, not a confirmed order.">WhatsApp खुलेगा और आपका मैसेज पहले से लिखा मिलेगा। आपको सिर्फ Send दबाना है। यह अभी Price Inquiry है, Confirmed Order नहीं।</small>
+    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर ऑर्डर भेजें ↗" data-en="Send Order on WhatsApp ↗">WhatsApp पर ऑर्डर भेजें ↗</button>
+    <small class="send-note" data-hi="WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="WhatsApp will open with your order, selected payment method and bill ready. UPI payments are manually verified before dispatch.">WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा.</small>
   </div>
 </aside>
 
@@ -178,7 +197,8 @@
 
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
-<script src="app.js?v=20261206-inquiry1"></script>
+<script src="mrp-prices.js?v=20261208"></script>
+<script src="app.js?v=20261208-checkout1"></script>
 <script>
 /* INDRA MART PWA install + service worker */
 (() => {

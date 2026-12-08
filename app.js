@@ -9,7 +9,7 @@ let acceptingOrders = true;
 let acceptingCOD = true;
 
 const whatsappNumber = "918733042025";
-const upiId = "8733042025@kotakbank";
+const upiIds = ["indraprovisionstores@okhdfcbank", "indraprovisionstores@oksbi", "indraprovisionstores@okicici"];
 
 let supabaseClient = null;
 
@@ -21,6 +21,28 @@ function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>\"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;"
   })[ch]);
+}
+
+function cleanDescription(value) {
+  return String(value ?? "").replace(/\bd[\s-]*mart\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").trim();
+}
+
+function cartUnitPrice(item) {
+  const p = item.p;
+  if (!p || p.price === null || p.price === undefined || p.price === "") return null;
+  const amount = item.grams ? getMeasuredPrice(p, item.grams) : Number(p.price);
+  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+}
+
+function cartTotals(rows = cartEntries()) {
+  const unitPrices = rows.map(item => cartUnitPrice(item));
+  const pricesKnown = unitPrices.every(v => v !== null);
+  const subtotal = pricesKnown ? rows.reduce((sum, item, i) => sum + unitPrices[i] * item.qty, 0) : null;
+  const serviceCharge = subtotal === null ? null : Math.round(subtotal * (subtotal <= 400 ? 0.10 : 0.08) * 100) / 100;
+  const indiaHour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  const nightCharge = (indiaHour >= 21 || indiaHour < 8) ? 30 : 0;
+  const grandTotal = subtotal === null ? null : Math.round((subtotal + serviceCharge + nightCharge) * 100) / 100;
+  return { pricesKnown, subtotal, serviceCharge, nightCharge, grandTotal };
 }
 
 function tr(hi, en) {
@@ -98,11 +120,13 @@ async function loadProducts() {
   const localProducts = Array.isArray(window.INDRA_PRODUCTS) ? window.INDRA_PRODUCTS : [];
   const norm = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const localMap = new Map(localProducts.map(p => [norm(p.name), p]));
+  const mrpMap = window.INDRA_MRP_PRICES || {};
 
   if (!connectSupabase()) {
     products = localProducts.map(p => ({
       ...p,
       id: String(p.id),
+      price: p.price ?? mrpMap[norm(p.name)] ?? null,
       originalCategory: p.category || "Other",
       category: canonicalCategory(p.category || "Other")
     }));
@@ -118,11 +142,12 @@ async function loadProducts() {
       products = localProducts.map(p => ({
         ...p,
         id: String(p.id),
+        price: p.price ?? mrpMap[norm(p.name)] ?? null,
         originalCategory: p.category || "Other",
         category: canonicalCategory(p.category || "Other")
       }));
     } else {
-      const dbProducts = (data || []).filter(p => localMap.has(norm(p.name_en || p.name_hi || ""))).map(p => {
+      const dbProducts = (data || []).map(p => {
         const name = p.name_en || p.name_hi || "Product";
         const local = localMap.get(norm(name)) || {};
         const originalCategory = p.category || local.category || "Other";
@@ -133,18 +158,18 @@ async function loadProducts() {
           nameHi: p.name_hi || local.nameHi || name,
           originalCategory,
           category: canonicalCategory(originalCategory),
-          price: p.price === null || p.price === undefined ? (local.price ?? null) : Number(p.price),
+          price: p.price === null || p.price === undefined ? (mrpMap[norm(name)] ?? local.price ?? null) : Number(p.price),
           stock: Number(p.stock ?? local.stock ?? 0),
           image: p.image_url || local.image || "",
           sellingType: p.selling_type || local.sellingType || "piece",
           baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
           baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
           unit: p.unit || local.unit || "PC",
-          description: local.description || "",
-          descriptionEn: p.description_en || local.descriptionEn || "",
+          description: cleanDescription(local.description || ""),
+          descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
           brand: p.brand || local.brand || "",
           packSize: p.pack_size || local.packSize || "",
-          productDetails: p.description || local.productDetails || ""
+          productDetails: cleanDescription(p.description || local.productDetails || "")
         };
       });
 
@@ -154,6 +179,7 @@ async function loadProducts() {
         .map(p => ({
           ...p,
           id: String(p.id),
+          price: p.price ?? mrpMap[norm(p.name)] ?? null,
           originalCategory: p.category || "Other",
           category: canonicalCategory(p.category || "Other")
         }));
@@ -378,7 +404,8 @@ function getPackPrice(p, grams) {
 }
 
 function productOrderReady(p, amount = 0) {
-  return Boolean(p) && (p.price === null || p.price === undefined || Number(p.price) > 0);
+  // Inquiry-first storefront: price and availability are confirmed by the shop on WhatsApp.
+  return Boolean(p);
 }
 
 /* SHOW PRODUCTS */
@@ -440,7 +467,7 @@ function renderProducts() {
 
           <h3>${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}</h3>
 
-          <p>${escapeHTML(p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn))}</p>
+          <p>${escapeHTML(cleanDescription(p.productDetails || (currentLang === "hi" ? p.description : p.descriptionEn)))}</p>
 
           ${
             packSku
@@ -460,8 +487,8 @@ function renderProducts() {
           }
 
           <div class="product-bottom">
-            <span class="product-price" id="price-${p.id}">
-              ${p.price != null && Number(p.price) > 0 ? money(p.price) : tr("कीमत जल्द अपडेट होगी", "Price updating")}
+            <span class="price-tag" id="price-${p.id}">
+              ${p.price !== null && p.price !== undefined && Number(p.price) > 0 ? money(measured ? getMeasuredPrice(p, defaultPack) : Number(p.price)) : tr("भाव पूछें", "Price on Request")}
             </span>
             <button class="add-btn" onclick="addToCart('${p.id}')" ${productOrderReady(p, defaultPack) ? "" : "disabled"}>
               ${productOrderReady(p, defaultPack) ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon")}
@@ -538,7 +565,7 @@ function renderCart() {
           <img src="${escapeHTML(p.image || "")}" alt="">
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
-            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${p.price != null && Number(p.price) > 0 ? money(p.price) : tr("कीमत जल्द अपडेट होगी", "Price updating")}</small>
+            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${cartUnitPrice({p, grams}) === null ? tr("भाव पूछें", "Price on request") : money(cartUnitPrice({p, grams}) * qty)}</small>
           </div>
           <div class="qty">
             <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
@@ -555,6 +582,20 @@ function renderCart() {
       </div>
     `;
 
+  const totals = cartTotals(rows);
+  const summary = $("#billSummary");
+  if (summary) {
+    summary.innerHTML = totals.pricesKnown ? `
+      <div class="summary-line"><span>${tr("सामान की कीमत", "Product Total")}</span><b>${money(totals.subtotal)}</b></div>
+      <div class="summary-line"><span>${tr("Service Charge", "Service Charge")} (${totals.subtotal <= 400 ? "10%" : "8%"})</span><b>${money(totals.serviceCharge)}</b></div>
+      <div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>
+      <div class="summary-line total"><span>${tr("कुल रकम", "Grand Total")}</span><b>${money(totals.grandTotal)}</b></div>
+    ` : `<p class="fee-note">${tr("कुछ सामान की MRP अभी उपलब्ध नहीं है। कुल रकम और चार्ज कीमत मिलने के बाद दिखेंगे।", "MRP is not available for some items yet. Total and service charges will appear once all product prices are available.")}</p>`;
+  }
+  const nightNote = $("#nightChargeNote");
+  if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 8 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 8 AM.") : tr("सुबह 8 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 8 AM to 9 PM.");
+  const payButton = $("#payWithUpi");
+  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown;
   const sendButton = $("#placeOrder");
   if (sendButton) sendButton.disabled = !rows.length;
 }
@@ -587,22 +628,32 @@ function placeOrder() {
     return;
   }
 
+  renderCart();
+  const totals = cartTotals(rows);
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || "Cash on Delivery";
+  const selectedUpi = $("#upiSelect")?.value || upiIds[0];
   const lines = rows.map((item, index) => {
     const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
     const productName = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
-    return `${index + 1}. ${productName} (${unit}) × ${item.qty} — ${item.p.price != null ? money(Number(item.p.price) * item.qty) : "Price to confirm"}`;
+    const unitPrice = cartUnitPrice(item);
+    return `${index + 1}. ${productName} (${unit}) × ${item.qty}${unitPrice === null ? " — MRP pending" : " — " + money(unitPrice * item.qty)}`;
   }).join("\n");
+  const bill = totals.pricesKnown
+    ? `\nProduct Total: ${money(totals.subtotal)}\nService Charge (${totals.subtotal <= 400 ? "10%" : "8%"}): ${money(totals.serviceCharge)}\nNight Charge: ${money(totals.nightCharge)}\n*Grand Total: ${money(totals.grandTotal)}*`
+    : "\nSome product MRP values are pending; final total will be confirmed by the store.";
 
   const msg =
-`*NEW ORDER - INDRA MART*
+`*NEW ORDER - INDRA PROVISION STORE*
 
 Customer: ${name}
 Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
 
-*Requested Products:*
+*Products:*
 ${lines}
+${bill}
 
-Please confirm availability and delivery for this order. Prices shown are MRP from the supplied product list.
+Payment Method: ${payment}${payment === "UPI" ? `\nUPI ID selected: ${selectedUpi}` : ""}
+${payment === "UPI" ? "Please verify UPI payment manually before dispatch." : "Cash on Delivery requested."}
 — Indra Provision Store Website`;
 
   const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
@@ -622,6 +673,22 @@ $("#cartClose").onclick = closeCart;
 $("#drawerBackdrop").onclick = closeCart;
 $("#placeOrder").onclick = placeOrder;
 
+document.querySelectorAll('input[name="payment"]').forEach(radio => {
+  radio.addEventListener("change", () => {
+    const upiBox = $("#upiBox");
+    if (upiBox) upiBox.hidden = radio.value !== "UPI" || !radio.checked;
+  });
+});
+if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
+  const rows = cartEntries();
+  renderCart();
+  const totals = cartTotals(rows);
+  const id = $("#upiSelect")?.value || upiIds[0];
+  const amount = totals.grandTotal === null ? "" : `&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}`;
+  const uri = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra Provision Store")}${amount}&cu=INR&tn=${encodeURIComponent("Store order")}`;
+  window.location.href = uri;
+};
+
 $("#welcomeClose").onclick =
 $("#welcomeContinue").onclick = () => {
   $("#welcomeOverlay").classList.add("hidden");
@@ -640,3 +707,16 @@ applyLanguage();
 loadStoreStatus();
 loadProducts();
  
+
+function copySelectedUpi() {
+  const id = $("#upiSelect")?.value || upiIds[0];
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(id).then(() => alert("UPI ID copied: " + id)).catch(() => alert("UPI ID: " + id));
+  else alert("UPI ID: " + id);
+}
+
+if ($("#upiSelect")) {
+  $("#upiSelect").addEventListener("change", () => {
+    const label = $("#upiIdText");
+    if (label) label.textContent = $("#upiSelect").value;
+  });
+}

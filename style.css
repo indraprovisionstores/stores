@@ -570,3 +570,16 @@ footer{background:#153c24}
   .category-tile.category-photo-tile{min-height:116px}
   .category-tile.category-photo-tile img{height:74px}
 }
+
+/* Checkout totals and readable, low-glare product prices */
+.price-tag{color:#26352b!important;font-weight:800!important;text-shadow:none!important;filter:none!important}
+.price-pending{color:#59645d!important;text-shadow:none!important}
+.bill-summary{border:1px solid #e5e9e4;background:#f8faf8;border-radius:12px;padding:12px;margin:8px 0}
+.bill-summary .summary-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:8px 0;color:#344238}
+.bill-summary .summary-line.total{border-top:1px solid #d7dfd7;padding-top:11px;font-size:15px;font-weight:800;color:#1e3527}
+.payment-field label{font-weight:700}
+.payment-options label{display:flex;align-items:center;gap:5px}
+.upi-box{display:block}
+.upi-details select{display:block;width:100%;padding:9px;border:1px solid #e2e7e1;border-radius:8px;background:#fff;margin:7px 0}
+.upi-details p{font-size:12px;font-weight:800;color:#26352b;word-break:break-all}
+.upi-details small{display:block;color:#6d776e;line-height:1.5;margin-top:8px}

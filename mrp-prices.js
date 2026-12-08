@@ -1,0 +1,35 @@
+/* MRP values transcribed from the supplied product price-list PDF.
+   Only high-confidence product/pack-size matches are included; unmatched SKUs
+   continue to show Price on Request instead of receiving a guessed price. */
+window.INDRA_MRP_PRICES = {
+  "24mantraorganicwholegreenmoong500gm": 125,
+  "24mantraorganicjaggerypowder500gm": 80,
+  "24mantraorganickabulichana500gm": 145,
+  "tatasampannmasoordal1kg": 165,
+  "tatasampannmoongdal1kg": 175,
+  "fortunerefinedsunfloweroil1l": 230,
+  "everestkitchenkingmasala100gm": 74,
+  "24mantraorganicmoongdal500gm": 135,
+  "tatasampanntoordal1kg": 174,
+  "indiagatebrownrice1kg": 152,
+  "geminirefinedsunfloweroil5l": 1225,
+  "everestcorianderpowder200gm": 66,
+  "aashirvaadmultigrainatta5kg": 320,
+  "mdhkitchenkingmasala100gm": 79,
+  "everestturmericpowder200gm": 64,
+  "nutrajraisins500gm": 299,
+  "tatasampannchanadal500gm": 64,
+  "tatasampannuraddal500gm": 90,
+  "everestgarammasala100gm": 84,
+  "everestchaatmasala100gm": 69,
+  "everestredchillipowder100gm": 85,
+  "motherdairycowghee1l": 550,
+  "fortunericebranoil1l": 225,
+  "fortunegroundnutoil1l": 230,
+  "fortunemustardoil1l": 220,
+  "fortunechakkifreshatta10kg": 410,
+  "tatasampannpoha500gm": 44,
+  "gulabgroundnutoil1l": 235,
+  "nutrajcashews500gm": 699,
+  "mdhgarammasala100gm": 92
+};

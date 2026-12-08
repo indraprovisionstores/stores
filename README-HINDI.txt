@@ -64,3 +64,12 @@ PWA / MOBILE APP UPDATE
 - Product descriptions से D Mart / DMart text display के समय हटाया जाता है।
 
 GitHub Pages पर अपडेट के लिए ZIP extract करके stores-main folder की सभी files repository root में replace/upload करें। Supabase database को यह बदलाव सीधे modify नहीं करता।
+
+
+नया सुधार (8 Dec 2026 — price/name visibility)
+- Product card पर उपलब्ध कीमत अब dark card के ऊपर high-contrast हल्के सुनहरे रंग में bold दिखाई देगी।
+- DMart / D-Mart शब्द product name, Hindi name और product descriptions से display के समय हटाया जाता है; असली product brands जैसे Aashirvaad, Tata, Fortune आदि सुरक्षित रहते हैं।
+- Supabase में price NULL, blank या 0 हो तो केवल उपलब्ध verified local MRP map से fallback होगा। कोई नई/अनुमानित कीमत नहीं बनाई जाती।
+- CSS/JS cache versions अपडेट किए गए हैं ताकि पुराने मोबाइल cache से पुरानी styling/load न हो।
+- ध्यान दें: इस ZIP के 644-row CSV में सभी price fields blank और stock 0 हैं। इसलिए जिन products की सही MRP Supabase या verified MRP map में नहीं है, वे अब भी “Price on Request” दिखेंगे। यह जानबूझकर है; कीमत का अनुमान नहीं लगाया गया।
+- Existing Supabase URL/key, QR image, admin files और database data को नहीं बदला गया।

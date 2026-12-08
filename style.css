@@ -583,3 +583,8 @@ footer{background:#153c24}
 .upi-details select{display:block;width:100%;padding:9px;border:1px solid #e2e7e1;border-radius:8px;background:#fff;margin:7px 0}
 .upi-details p{font-size:12px;font-weight:800;color:#26352b;word-break:break-all}
 .upi-details small{display:block;color:#6d776e;line-height:1.5;margin-top:8px}
+
+
+/* High-contrast product pricing on the dark product cards */
+.product-card .price-tag{color:#ffe08a!important;font-size:15px!important;font-weight:900!important;letter-spacing:.15px;text-shadow:0 1px 0 #000!important;opacity:1!important}
+.product-card .price-pending{color:#ffffff!important;font-weight:800!important;opacity:1!important}

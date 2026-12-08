@@ -23,8 +23,27 @@ function escapeHTML(value) {
   })[ch]);
 }
 
+function cleanStoreText(value) {
+  return String(value ?? "")
+    .replace(/\bd[\s-]*mart\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.])/g, "$1")
+    .replace(/^\s*[-–—|:,]+\s*|\s*[-–—|:,]+\s*$/g, "")
+    .trim();
+}
+
 function cleanDescription(value) {
-  return String(value ?? "").replace(/\bd[\s-]*mart\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").trim();
+  return cleanStoreText(value);
+}
+
+function validPrice(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
+
+function resolvedPrice(value, fallback) {
+  return validPrice(value) ?? validPrice(fallback);
 }
 
 function cartUnitPrice(item) {
@@ -126,7 +145,11 @@ async function loadProducts() {
     products = localProducts.map(p => ({
       ...p,
       id: String(p.id),
-      price: p.price ?? mrpMap[norm(p.name)] ?? null,
+      name: cleanStoreText(p.name),
+      nameHi: cleanStoreText(p.nameHi || p.name),
+      description: cleanDescription(p.description),
+      descriptionEn: cleanDescription(p.descriptionEn),
+      price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
       originalCategory: p.category || "Other",
       category: canonicalCategory(p.category || "Other")
     }));
@@ -142,7 +165,11 @@ async function loadProducts() {
       products = localProducts.map(p => ({
         ...p,
         id: String(p.id),
-        price: p.price ?? mrpMap[norm(p.name)] ?? null,
+        name: cleanStoreText(p.name),
+      nameHi: cleanStoreText(p.nameHi || p.name),
+      description: cleanDescription(p.description),
+      descriptionEn: cleanDescription(p.descriptionEn),
+      price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
         originalCategory: p.category || "Other",
         category: canonicalCategory(p.category || "Other")
       }));
@@ -154,11 +181,11 @@ async function loadProducts() {
         return {
           ...local,
           id: String(p.id),
-          name,
-          nameHi: p.name_hi || local.nameHi || name,
+          name: cleanStoreText(name),
+          nameHi: cleanStoreText(p.name_hi || local.nameHi || name),
           originalCategory,
           category: canonicalCategory(originalCategory),
-          price: p.price === null || p.price === undefined ? (mrpMap[norm(name)] ?? local.price ?? null) : Number(p.price),
+          price: resolvedPrice(p.price, mrpMap[norm(name)] ?? local.price),
           stock: Number(p.stock ?? local.stock ?? 0),
           image: p.image_url || local.image || "",
           sellingType: p.selling_type || local.sellingType || "piece",
@@ -179,7 +206,11 @@ async function loadProducts() {
         .map(p => ({
           ...p,
           id: String(p.id),
-          price: p.price ?? mrpMap[norm(p.name)] ?? null,
+          name: cleanStoreText(p.name),
+      nameHi: cleanStoreText(p.nameHi || p.name),
+      description: cleanDescription(p.description),
+      descriptionEn: cleanDescription(p.descriptionEn),
+      price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
           originalCategory: p.category || "Other",
           category: canonicalCategory(p.category || "Other")
         }));

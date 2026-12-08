@@ -595,3 +595,92 @@ footer{background:#153c24}
 .photo-placeholder span{font-size:38px;line-height:1}
 .photo-placeholder small{font-size:10px;font-weight:700;letter-spacing:.2px}
 .cart-image-placeholder{width:58px;height:58px;flex:0 0 58px;border-radius:10px;background:#f1f5ef;display:grid;place-items:center;font-size:25px}
+
+
+/* INDRA MART quick-commerce refresh: bright, clean, green + yellow storefront */
+:root{
+  --orange:#0c831f;
+  --orange2:#16a34a;
+  --ink:#1f2937;
+  --muted:#667085;
+  --line:#e7ece7;
+  --cream:#f7f9f6;
+}
+body{background:#f7f8f6!important;color:#202b24!important}
+.site-header,.header,.topbar,.search-wrap{background:#fff!important}
+.site-header{box-shadow:0 2px 12px rgba(20,50,25,.07)!important}
+.product-grid{gap:12px!important}
+.product-card{
+  background:#fff!important;
+  border:1px solid #e5eae4!important;
+  border-radius:16px!important;
+  box-shadow:0 2px 8px rgba(22,45,24,.055)!important;
+  overflow:hidden;
+}
+.product-image{background:#fff!important;overflow:hidden}
+.product-image img{background:#fff!important;object-fit:contain!important}
+.product-info{background:#fff!important;padding:12px!important}
+.product-info .product-category{
+  color:#38834a!important;font-weight:800!important;opacity:1!important;
+  letter-spacing:.45px;
+}
+.product-info .brand-name{color:#4b5563!important;font-weight:800!important;opacity:1!important}
+.product-info h3{color:#202b24!important;font-size:14px!important;font-weight:800!important;line-height:1.35}
+.product-info p{color:#667085!important;font-size:12px!important;line-height:1.45}
+.product-card .price-tag{color:#202b24!important;font-size:17px!important;font-weight:900!important;text-shadow:none!important}
+.product-card .price-pending{color:#9a5b00!important;font-size:14px!important}
+.add-btn{
+  background:#e8f7ec!important;color:#087a24!important;border:1px solid #b8e4c3!important;
+  border-radius:10px!important;font-weight:900!important;padding:9px 12px!important;
+}
+.add-btn:hover{background:#d7f1df!important}
+.add-btn.price-request-btn{
+  background:#087a24!important;color:#fff!important;border-color:#087a24!important;
+  font-size:11px!important;line-height:1.2;
+}
+.pack-size-badge{background:#e9f7ed!important;color:#12632a!important;border:1px solid #c8e8d0}
+.category-tile,.category-tile.category-photo-tile{
+  background:#fff!important;border:1px solid #e5eae4!important;
+  color:#243329!important;box-shadow:0 2px 7px rgba(22,45,24,.04);
+}
+.category-tile b,.category-tile.category-photo-tile b{color:#243329!important;font-weight:800!important}
+.category-tile.active,.category-tile.category-photo-tile.active{
+  border-color:#0c831f!important;background:#effaf1!important;
+}
+.photo-placeholder{background:#f4f7f3!important;color:#718071!important}
+.price-request-btn{white-space:normal;max-width:58%}
+.product-bottom{gap:8px;align-items:center}
+.product-info .unit-note{color:#58665b!important;font-weight:700}
+.cart-summary{background:#fff!important;color:#202b24!important}
+.cart-summary .form-field label{color:#344238!important}
+.cart-summary .form-field input,.cart-summary .form-field textarea{background:#fff!important;color:#202b24!important;border-color:#dce5dc!important}
+.inquiry-note{background:#f0f8f1!important;border-color:#cfe6d2!important}
+.inquiry-note strong{color:#087a24!important}
+.inquiry-note p{color:#45564a!important}
+.send-note{color:#667085!important}
+.whatsapp-btn{background:#168b50!important}
+@media(max-width:600px){
+  .product-grid{gap:9px!important}
+  .product-card{border-radius:13px!important}
+  .product-info{padding:9px!important}
+  .product-info h3{font-size:12px!important}
+  .product-info p{font-size:10px!important}
+  .product-card .price-tag{font-size:14px!important}
+  .add-btn.price-request-btn{font-size:10px!important;padding:8px 7px!important}
+}
+
+.header{
+  position:sticky!important;top:0!important;z-index:100!important;
+  background:#fff!important;border-bottom:1px solid #e8eee8!important;
+  box-shadow:0 2px 10px rgba(20,50,25,.06)!important;
+}
+.search{background:#f5f7f4!important;border:1px solid #e2e9e1!important;border-radius:14px!important}
+.search input{color:#202b24!important}
+.search input::placeholder{color:#879188!important}
+.cart-head{background:#0c831f!important;color:#fff!important;border-radius:12px!important}
+.brandmark{background:#f2f8df!important;color:#0c831f!important}
+.hero{background:linear-gradient(110deg,#eff8e9,#fff8d9)!important;border:1px solid #e7eedb!important}
+.hero h1{color:#20372a!important}
+.hero h1 em{color:#0c831f!important}
+.hero p,.hero .eyebrow{color:#506253!important}
+[hidden]{display:none!important}

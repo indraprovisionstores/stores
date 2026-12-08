@@ -42,8 +42,17 @@ function cleanDescription(value) {
 function resolveProductImage(name, dbImage, localImage, packSize = "") {
   const url = String(dbImage || localImage || "").trim();
   if (!url) return "";
-  if (packSize && /images\.unsplash\.com/i.test(url)) return "";
-  if (/bbassets\.com/i.test(url) && !/Aashirvaad Shudh Chakki Atta/i.test(String(name || ""))) return "";
+  const productName = String(name || "");
+  const pack = String(packSize || "").toLowerCase().replace(/\s+/g, "");
+  // This catalog image is visibly the 10 kg Aashirvaad pack; never reuse it for 1/2/5 kg SKUs.
+  if (/bbassets\.com/i.test(url) && /aashirvaad.*shudh.*chakki/i.test(productName)) {
+    if (!/(^|[^0-9])10kg([^0-9]|$)/i.test(pack)) return "";
+    return url;
+  }
+  // Do not use marketplace CDN photos as if they were verified product images.
+  if (/bbassets\.com/i.test(url)) return "";
+  // Generic stock photos are not reliable for branded/packaged SKUs.
+  if (pack && /(unsplash\.com|loremflickr\.com)/i.test(url)) return "";
   return url;
 }
 
@@ -59,9 +68,9 @@ function resolvedPrice(value, fallback) {
 
 function cartUnitPrice(item) {
   const p = item.p;
-  if (!p || p.price === null || p.price === undefined || p.price === "") return null;
+  if (!p || p.price === null || p.price === undefined || p.price === "" || Number(p.price) <= 0) return null;
   const amount = item.grams ? getMeasuredPrice(p, item.grams) : Number(p.price);
-  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
 function cartTotals(rows = cartEntries()) {
@@ -70,7 +79,7 @@ function cartTotals(rows = cartEntries()) {
   const subtotal = pricesKnown ? rows.reduce((sum, item, i) => sum + unitPrices[i] * item.qty, 0) : null;
   const serviceCharge = subtotal === null ? null : Math.round(subtotal * (subtotal <= 400 ? 0.10 : 0.08) * 100) / 100;
   const indiaHour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-  const nightCharge = (indiaHour >= 23 || indiaHour < 6) ? 30 : 0;
+  const nightCharge = (indiaHour >= 21 || indiaHour < 7) ? 30 : 0;
   const grandTotal = subtotal === null ? null : Math.round((subtotal + serviceCharge + nightCharge) * 100) / 100;
   return { pricesKnown, subtotal, serviceCharge, nightCharge, grandTotal };
 }
@@ -446,8 +455,9 @@ function getPackPrice(p, grams) {
 }
 
 function productOrderReady(p, amount = 0) {
-  // Inquiry-first storefront: price and availability are confirmed by the shop on WhatsApp.
-  return Boolean(p);
+  if (!p) return false;
+  const value = amount && isMeasuredProduct(p) ? getMeasuredPrice(p, amount) : Number(p.price);
+  return Number.isFinite(value) && value > 0;
 }
 
 /* SHOW PRODUCTS */
@@ -498,7 +508,7 @@ function renderProducts() {
       <article class="product-card">
         <div class="product-image">
           ${image
-            ? `<img loading="lazy" src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.onerror=null;this.closest('.product-image').innerHTML='<div class=\"photo-placeholder\"><span>🛍️</span><small>Photo coming soon</small></div>'">`
+            ? `<img loading="lazy" src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="photo-placeholder" hidden><span>🛍️</span><small>${tr("सही फोटो जल्द आएगी", "Correct photo coming soon")}</small></div>`
             : `<div class="photo-placeholder"><span>🛍️</span><small>${tr("सही फोटो जल्द आएगी", "Correct photo coming soon")}</small></div>`}
         </div>
 
@@ -528,12 +538,12 @@ function renderProducts() {
           }
 
           <div class="product-bottom">
-            <span class="price-tag" id="price-${p.id}">
-              ${p.price !== null && p.price !== undefined && Number(p.price) > 0 ? money(measured ? getMeasuredPrice(p, defaultPack) : Number(p.price)) : tr("भाव पूछें", "Price on Request")}
+            <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
+              ${productOrderReady(p, defaultPack) ? money(measured ? getMeasuredPrice(p, defaultPack) : Number(p.price)) : tr("भाव पूछें", "Price on Request")}
             </span>
-            <button class="add-btn" onclick="addToCart('${p.id}')" ${productOrderReady(p, defaultPack) ? "" : "disabled"}>
-              ${productOrderReady(p, defaultPack) ? tr("＋ जोड़ें", "＋ Add") : tr("जल्द उपलब्ध", "Coming soon")}
-            </button>
+            ${productOrderReady(p, defaultPack)
+              ? `<button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ जोड़ें", "＋ Add")}</button>`
+              : `<button class="add-btn price-request-btn" onclick="requestProductPrice('${p.id}')">${tr("WhatsApp पर भाव पूछें", "Request Price on WhatsApp")}</button>`}
           </div>
         </div>
       </article>
@@ -544,10 +554,20 @@ function renderProducts() {
     const el = $("#pack-" + p.id);
     if (el) {
       el.addEventListener("change", () => {
-        const addButton = el.closest(".product-info")?.querySelector(".add-btn");
-        if (addButton) {
-          addButton.disabled = false;
-          addButton.textContent = tr("＋ जोड़ें", "＋ Add");
+        const card = el.closest(".product-info");
+        const button = card?.querySelector(".add-btn");
+        const product = products.find(item => item.id === el.id.replace("pack-", ""));
+        const amount = Number(el.value);
+        const ready = productOrderReady(product, amount);
+        const priceTag = card?.querySelector(".price-tag");
+        if (priceTag && product) {
+          priceTag.textContent = ready ? money(getMeasuredPrice(product, amount)) : tr("भाव पूछें", "Price on Request");
+          priceTag.classList.toggle("price-pending", !ready);
+        }
+        if (button && product) {
+          button.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर भाव पूछें", "Request Price on WhatsApp");
+          button.classList.toggle("price-request-btn", !ready);
+          button.onclick = ready ? () => addToCart(product.id) : () => requestProductPrice(product.id);
         }
       });
     }
@@ -555,9 +575,25 @@ function renderProducts() {
 }
 
 /* CART */
+function requestProductPrice(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const pack = p.packSize || (isMeasuredProduct(p) ? measuredLabel(p, Number($("#pack-" + id)?.value || p.baseUnitGrams || 250)) : "1 PC");
+  const name = currentLang === "hi" ? (p.nameHi || p.name) : p.name;
+  const message = `Namaste Indra Provision Store, mujhe is product ka price aur availability batayein:\\nProduct: ${name}\\nPack size: ${pack}\\nPlease confirm current price.`;
+  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const opened = window.open(url, "_blank");
+  if (!opened) window.location.href = url;
+}
+
 function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
+  const amountCheck = isMeasuredProduct(p) ? Number($("#pack-" + id)?.value || p.baseUnitGrams || 250) : 0;
+  if (!productOrderReady(p, amountCheck)) {
+    requestProductPrice(id);
+    return;
+  }
 
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams))
@@ -603,7 +639,7 @@ function renderCart() {
   $("#cartItems").innerHTML = rows.length
     ? rows.map(({p, qty, grams, key}) => `
         <div class="cart-row">
-          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="">` : `<div class="cart-image-placeholder">🛍️</div>`}
+          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cart-image-placeholder" hidden>🛍️</div>` : `<div class="cart-image-placeholder">🛍️</div>`}
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
             <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${cartUnitPrice({p, grams}) === null ? tr("भाव पूछें", "Price on request") : money(cartUnitPrice({p, grams}) * qty)}</small>
@@ -639,7 +675,7 @@ function renderCart() {
     }
   }
   const nightNote = $("#nightChargeNote");
-  if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 11 बजे से सुबह 6 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 11 PM to 6 AM.") : tr("सुबह 6 बजे से रात 11 बजे तक Night Charge नहीं है।", "No night charge from 6 AM to 11 PM.");
+  if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 7 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 7 AM.") : tr("सुबह 7 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 7 AM to 9 PM.");
   const payButton = $("#payWithUpi");
   if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown || totals.subtotal < MIN_ORDER_VALUE;
   const sendButton = $("#placeOrder");
@@ -667,6 +703,15 @@ function placeOrder() {
   }
 
   const totals = cartTotals(rows);
+  if (!totals.pricesKnown) {
+    const pending = rows.filter(item => cartUnitPrice(item) === null);
+    const pendingLines = pending.map(item => `${item.p.name} (${item.p.packSize || "1 PC"}) × ${item.qty}`).join("\\n");
+    const message = `Namaste Indra Provision Store, please confirm price and availability for these products:\\n${pendingLines}\\nAfter price confirmation, I will place my order.`;
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    const opened = window.open(url, "_blank");
+    if (!opened) window.location.href = url;
+    return;
+  }
   if (totals.pricesKnown && totals.subtotal < MIN_ORDER_VALUE) {
     alert(tr(`Minimum order ₹${MIN_ORDER_VALUE} है। कृपया ₹${money(MIN_ORDER_VALUE - totals.subtotal)} का और सामान जोड़ें।`, `Minimum order is ₹${MIN_ORDER_VALUE}. Please add ${money(MIN_ORDER_VALUE - totals.subtotal)} more products.`));
     return;

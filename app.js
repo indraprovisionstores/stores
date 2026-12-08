@@ -70,7 +70,7 @@ function cartTotals(rows = cartEntries()) {
   const subtotal = pricesKnown ? rows.reduce((sum, item, i) => sum + unitPrices[i] * item.qty, 0) : null;
   const serviceCharge = subtotal === null ? null : Math.round(subtotal * (subtotal <= 400 ? 0.10 : 0.08) * 100) / 100;
   const indiaHour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-  const nightCharge = (indiaHour >= 21 || indiaHour < 8) ? 30 : 0;
+  const nightCharge = (indiaHour >= 23 || indiaHour < 6) ? 30 : 0;
   const grandTotal = subtotal === null ? null : Math.round((subtotal + serviceCharge + nightCharge) * 100) / 100;
   return { pricesKnown, subtotal, serviceCharge, nightCharge, grandTotal };
 }
@@ -639,7 +639,7 @@ function renderCart() {
     }
   }
   const nightNote = $("#nightChargeNote");
-  if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 8 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 8 AM.") : tr("सुबह 8 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 8 AM to 9 PM.");
+  if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 11 बजे से सुबह 6 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 11 PM to 6 AM.") : tr("सुबह 6 बजे से रात 11 बजे तक Night Charge नहीं है।", "No night charge from 6 AM to 11 PM.");
   const payButton = $("#payWithUpi");
   if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown || totals.subtotal < MIN_ORDER_VALUE;
   const sendButton = $("#placeOrder");

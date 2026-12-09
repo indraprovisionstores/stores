@@ -1,0 +1,14 @@
+INDRA MART - SOURCE CATALOG IMPORT
+
+आज भेजे गए source documents से 759 अलग product rows तैयार की गई हैं।
+इसमें PSB Fruits & Vegetables list, SW Digitech phone accessories list,
+Pressfit electrical item list और TVS Motor Company parts catalogue शामिल हैं।
+
+महत्वपूर्ण:
+1. TODAY_SOURCE_CATALOG_IMPORT.sql को Supabase SQL Editor में केवल एक बार चलाएँ।
+2. यह पहले पुराने active products को inactive करता है और फिर आज के source से बने 759 products insert करता है। Existing order history delete नहीं होती।
+3. सभी imported prices NULL रखे हैं क्योंकि मालिक Admin Panel में खुद price डालेगा। जब तक price नहीं डालेंगे, storefront पर Price Request/WhatsApp विकल्प दिखना चाहिए।
+4. आज के PDFs में हर SKU की अलग verified product photo उपलब्ध नहीं है। इसलिए image_url खाली है; गलत या unrelated photo नहीं लगाई गई। जिन products की photo उपलब्ध हो, Admin से upload करें।
+5. TVS parts PDF dated 25-08-2009 है। Customer को sell करने से पहले vehicle/model compatibility confirm करें।
+6. SQL एक बार ही चलाएँ। दोबारा चलाने पर duplicate products बन सकते हैं।
+7. ZIP की files GitHub Pages में upload/replace करने के बाद cache refresh करें।

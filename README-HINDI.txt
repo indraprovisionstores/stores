@@ -1,3 +1,8 @@
+महत्वपूर्ण अपडेट — 09-12-2026
+इस ZIP में corrected non-TVS source CSV है। Fruits/Vegetables में 1 KG से कम variants हटा दिए गए हैं। TVS Spare Parts शामिल नहीं हैं।
+लेकिन source CSV में product photos नहीं हैं, Hindi names खाली हैं और descriptions generic हैं। इसलिए यह अभी photo/description verified final catalogue नहीं है। बिना review के इसे complete catalogue समझकर publish न करें।
+Checkout charges app.js में owner के आज के नियमों के अनुसार हैं।
+
 INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS WEBSITE
 
 WHAT THIS PACKAGE CONTAINS
@@ -53,15 +58,6 @@ PWA / MOBILE APP UPDATE
 - PWA does not automatically publish the app to Google Play. Android packaging and Play Store release are a later, separate step.
 
 
-नया Checkout अपडेट (8 Dec 2026)
-- Product price अब उपलब्ध MRP होने पर dark/clear style में दिखेगा।
-- Cart में Product Total, Service Charge, Night Charge और Grand Total दिखेंगे।
-- ₹400 तक Service Charge 10%; ₹400 से अधिक पर पूरे Product Total का 8%।
-- India time के अनुसार रात 9 बजे से सुबह 8 बजे तक ₹30 Night Charge।
-- UPI और Cash on Delivery दोनों विकल्प; तीन UPI IDs चयन योग्य हैं। UPI app link चुनी गई ID और ज्ञात कुल रकम के साथ खुलेगा।
-- UPI payment दुकान द्वारा manually verify करना होगा।
-- उपलब्ध PDF से केवल स्पष्ट रूप से match हुए 30 SKU के MRP जोड़े गए हैं। बाकी products पर MRP match न होने तक Price on Request दिखेगा; कोई अनुमानित कीमत नहीं भरी गई।
-- Product descriptions से D Mart / DMart text display के समय हटाया जाता है।
 
 GitHub Pages पर अपडेट के लिए ZIP extract करके stores-main folder की सभी files repository root में replace/upload करें। Supabase database को यह बदलाव सीधे modify नहीं करता।
 

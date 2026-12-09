@@ -118,7 +118,8 @@
 
   // STORE ORDER CONTROL
   let acceptingOrders = true;
-  let acceptingCOD = true;\n  let acceptingUPI = true;
+  let acceptingCOD = true;
+  let acceptingUPI = true;
 
   async function loadStoreControl() {
     const { data, error } = await db
@@ -131,9 +132,11 @@
       return;
     }
     acceptingOrders = data?.accepting_orders !== false;
-    acceptingCOD = data?.accepting_cod !== false;\n    acceptingUPI = data?.accepting_upi !== false;
+    acceptingCOD = data?.accepting_cod !== false;
+    acceptingUPI = data?.accepting_upi !== false;
     renderStoreControl();
     renderCODControl();
+    renderUPIControl();
   }
 
   function renderStoreControl() {
@@ -227,6 +230,40 @@
     }
   });
 
+  // CREATE A FRESH PRODUCT. Each pack size is a separate row; price may stay NULL.
+  $("newProductForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!db) return;
+    const name_en = $("newNameEn").value.trim();
+    const name_hi = $("newNameHi").value.trim() || null;
+    const category = $("newCategory").value.trim();
+    const brand = $("newBrand").value.trim() || null;
+    const pack_size = $("newPackSize").value.trim() || null;
+    const unit = $("newUnit").value;
+    const description = $("newDescription").value.trim() || null;
+    const rawPrice = $("newPrice").value.trim();
+    const price = rawPrice === "" ? null : Number(rawPrice);
+    if (!name_en || !category || (price !== null && (!Number.isFinite(price) || price < 0))) {
+      $("newProductMsg").textContent = "Product name, category और सही price भरें। Price खाली भी छोड़ सकते हैं।";
+      return;
+    }
+    const btn = $("createProductBtn");
+    btn.disabled = true; btn.textContent = "Adding...";
+    $("newProductMsg").textContent = "Saving new product...";
+    try {
+      const row = { name_en, name_hi, category, brand, pack_size, unit, description, price, stock: 0, is_active: true };
+      const { error } = await db.from("products").insert(row);
+      if (error) throw error;
+      $("newProductForm").reset();
+      $("newProductMsg").textContent = "Product added. अब नीचे उसकी Photo upload करें।";
+      await loadProducts();
+    } catch (err) {
+      $("newProductMsg").textContent = "Add Product Error: " + err.message;
+    } finally {
+      btn.disabled = false; btn.textContent = "Add New Product";
+    }
+  });
+
   // LOAD PRODUCTS
   async function loadProducts() {
     $("productList").textContent = "Loading products...";
@@ -234,6 +271,7 @@
     const { data, error } = await db
       .from("products")
       .select("*")
+      .eq("is_active", true)
       .order("category")
       .order("name_en");
 

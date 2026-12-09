@@ -1,0 +1,12 @@
+INDRA MART — FRESH CATALOG SETUP
+
+1) Run RESET_OLD_CATALOG_AND_IMPORT_TODAY.sql in Supabase first. It marks all old products inactive; order history remains.
+2) Upload all files in stores-main to the existing GitHub Pages repository, replacing the old website files. Do not change the official URL.
+3) Open /admin.html and log in. Add each new product. Every pack size must be a separate product row.
+4) Add product photo using the Photo upload control in the product list.
+5) Leave Price blank until you are ready to enter it. Customer storefront will show Request Price on WhatsApp for products with no price.
+6) Do not run legacy additive catalog imports. Only add products approved from the owner's current source lists.
+
+Kept unchanged: policies.html, delivery policy text, terms, cancellation/return/privacy policies, UPI QR, Supabase config, COD/UPI/store controls, charge calculation and 30–35 minute delivery label.
+
+Note: No product records are preloaded in this clean starter. This avoids inventing product images/descriptions or accidentally restoring legacy products.

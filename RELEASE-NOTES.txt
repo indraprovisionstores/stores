@@ -23,3 +23,12 @@ PWA ADDITION
 - Kept Supabase API/Auth/Storage requests network-only; live data is not cached.
 - Added browser install prompt button when supported.
 \nAdmin controls: Store Orders, Cash on Delivery (COD), and UPI Payment can be switched ON/OFF independently. Run UPI_CONTROL_MIGRATION.sql once in Supabase before using the new UPI switch.\n
+
+CLEAN CATALOG RESET — 09 DECEMBER 2026
+- Fixed malformed literal newline in app.js that prevented JavaScript parsing.
+- Added explicit legacy-catalog deactivation SQL.
+- Admin active catalogue now filters inactive legacy rows.
+- Removed legacy local catalogue and MRP overrides.
+- Bumped app/admin/service-worker cache versions.
+- Today's source catalogue import is intentionally separated; no guessed products or prices are inserted.
+- Run RESET_OLD_CATALOG_AND_IMPORT_TODAY.sql first.

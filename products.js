@@ -1,2 +1,2 @@
-// Product catalogue intentionally cleared. New products will be added only from the user's supplied lists.
+// Fresh Indra MART catalogue starts empty. Add only products approved by the owner in Admin.
 window.INDRA_PRODUCTS = [];

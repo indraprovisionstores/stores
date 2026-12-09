@@ -1,0 +1,5 @@
+-- Today's supplied source files are the ONLY permitted product source.
+-- Do not add generic or guessed products.
+-- Source-derived SKU rows will be inserted here after verification and size separation.
+-- Prices not printed in the supplied source must remain NULL (Price on request).
+-- Every pack size must be a separate row.

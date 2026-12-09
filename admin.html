@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=7-payment-controls"></script>
+  <script defer src="admin.js?v=9-fresh-product-create"></script>
 </head>
 <body>
   <main class="wrap">
@@ -47,7 +47,20 @@
       <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
       <section id="productsTab" class="panel">
         <div class="toolbar"><input id="search" placeholder="Product search..."><select id="categoryFilter"><option value="">All categories</option></select></div>
-        <p class="hint">Fruit/Vegetable का Base Rate डालें। वजन के pack की कीमत वेबसाइट के नियम के अनुसार निकाली जाएगी।</p>
+        <p class="hint">नया Product यहाँ जोड़ें। Price खाली छोड़ेंगे तो ग्राहक को “Request Price on WhatsApp” दिखेगा। हर Size के लिए अलग Product बनाएँ।</p>
+        <form id="newProductForm" class="panel" style="margin:12px 0;display:grid;gap:10px">
+          <h3>नया Product जोड़ें</h3>
+          <label>Product Name (English)<input id="newNameEn" required maxlength="160" placeholder="Product name"></label>
+          <label>Product Name (Hindi)<input id="newNameHi" maxlength="160" placeholder="वैकल्पिक"></label>
+          <label>Category<input id="newCategory" required maxlength="80" placeholder="Grocery / Fruits / Vegetables / Electronics"></label>
+          <label>Brand<input id="newBrand" maxlength="100" placeholder="Brand (if any)"></label>
+          <label>Pack Size<input id="newPackSize" maxlength="60" placeholder="1 KG / 500 G / 1 PC — one size per product"></label>
+          <label>Unit<select id="newUnit"><option value="PC">PC</option><option value="KG">KG</option><option value="G">G</option><option value="L">L</option><option value="ML">ML</option></select></label>
+          <label>Description<textarea id="newDescription" maxlength="1000" placeholder="Product details"></textarea></label>
+          <label>Price (₹) — खाली छोड़ें तो Price Request<input id="newPrice" type="number" min="0" step="0.01" placeholder="Enter later"></label>
+          <button type="submit" id="createProductBtn">Add New Product</button>
+          <p id="newProductMsg" class="msg"></p>
+        </form>
         <div id="productList" class="product-list">Loading...</div>
       </section>
       <section id="ordersTab" class="panel" hidden><div id="ordersList">Loading orders...</div></section>

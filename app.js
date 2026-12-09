@@ -6,9 +6,10 @@ let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
 let acceptingOrders = true;
-let acceptingCOD = true;\nlet acceptingUPI = true;
+let acceptingCOD = true;
+let acceptingUPI = true;
 
-const MIN_ORDER_VALUE = 0;
+const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
 const whatsappNumber = "918733042025";
 const upiIds = ["indraprovisionstores@okhdfcbank", "indraprovisionstores@oksbi", "indraprovisionstores@okicici"];
 
@@ -131,7 +132,8 @@ async function loadStoreStatus() {
 
 function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   acceptingOrders = isOpen;
-  acceptingCOD = codEnabled;\n  acceptingUPI = upiEnabled;
+  acceptingCOD = codEnabled;
+  acceptingUPI = upiEnabled;
   const notice = $("#storeNotice");
   if (notice) notice.hidden = acceptingOrders;
   const orderButton = $("#placeOrder");
@@ -801,11 +803,6 @@ if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
   const amount = totals.grandTotal === null ? "" : `&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}`;
   const uri = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra Provision Store")}${amount}&cu=INR&tn=${encodeURIComponent("Store order")}`;
   window.location.href = uri;
-};
-
-$("#welcomeClose").onclick =
-$("#welcomeContinue").onclick = () => {
-  $("#welcomeOverlay").classList.add("hidden");
 };
 
 $("#langToggle").onclick = () => {

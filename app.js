@@ -684,7 +684,7 @@ function renderCart() {
       ${totals.smallCartCharge ? `<div class="summary-line"><span>${tr("स्मॉल कार्ट चार्ज", "Small Cart Charge")}</span><b>${money(totals.smallCartCharge)}</b></div>` : ""}
       ${totals.nightCharge ? `<div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>` : ""}
       <div class="summary-line total"><span>${tr("कुल रकम", "Grand Total")}</span><b>${money(totals.grandTotal)}</b></div>
-    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; कीमत मिलने के बाद ₹199 या उससे अधिक का ऑर्डर confirm कर सकते हैं।", "Some product prices are not available yet. Request prices on WhatsApp; final amount and availability will be confirmed by the store.")}</p>`;
+    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; दुकान कीमत और उपलब्धता की पुष्टि करेगी।", "Some product prices are not available yet. Request prices on WhatsApp; the store will confirm the price and availability.")}</p>`;
 
   }
   const nightNote = $("#nightChargeNote");
@@ -725,10 +725,6 @@ function placeOrder() {
     if (!opened) window.location.href = url;
     return;
   }
-  if (totals.pricesKnown && totals.subtotal < MIN_ORDER_VALUE) {
-    alert(tr(`Minimum order ₹${MIN_ORDER_VALUE} है। कृपया ₹${money(MIN_ORDER_VALUE - totals.subtotal)} का और सामान जोड़ें।`, `Minimum order is ₹${MIN_ORDER_VALUE}. Please add ${money(MIN_ORDER_VALUE - totals.subtotal)} more products.`));
-    return;
-  }
 
   const name = $("#customerName").value.trim();
   const phone = $("#customerPhone").value.trim();
@@ -766,7 +762,7 @@ Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
 *Products:*
 ${lines}
 ${bill}
-${totals.pricesKnown ? `Minimum Order: ₹${MIN_ORDER_VALUE} (product subtotal; delivery/other charges excluded)` : `Minimum Order for confirmed order: ₹${MIN_ORDER_VALUE} after prices are confirmed.`}
+${totals.pricesKnown ? "No minimum order amount." : "No minimum order amount; final amount will be confirmed by the store."}
 
 Payment Method: ${payment}${payment === "UPI" ? `\nUPI ID selected: ${selectedUpi}` : ""}
 ${payment === "UPI" ? "Please verify UPI payment manually before dispatch." : "Cash on Delivery requested."}

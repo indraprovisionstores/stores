@@ -1,20 +1,16 @@
-INDRA MART — FINAL STOREFRONT PATCH
-Date: 08 December 2026
+INDRA MART — FINAL CHECKLIST (09-12-2026)
 
-Changes:
-1. Night charge changed to ₹30 from 9:00 PM through 6:59 AM (India time).
-2. Service charge retained: 10% on product subtotal up to and including ₹400; 8% on product subtotal above ₹400.
-3. Minimum order retained at ₹199, based on product subtotal before charges.
-4. Products with missing prices now show a WhatsApp Request Price button instead of Add.
-5. Products with pending prices are routed to WhatsApp price/availability inquiry; UPI payment is disabled until all prices are known and minimum order is met.
-6. Incorrect Aashirvaad 10 KG catalog image is no longer reused for 1 KG, 2 KG or 5 KG packs. These show a neutral placeholder until matching photos are uploaded.
-7. Marketplace CDN photos are rejected unless the matching Aashirvaad 10 KG case above; generic stock images are rejected for packaged products.
-8. Broken-image fallback markup fixed to prevent stray quote/greater-than characters.
-9. Storefront styling refreshed to a bright, clean, Blinkit-inspired quick-commerce layout using INDRA MART branding.
-10. Policy page and cache-busting versions updated.
+1. पुराने Supabase products inactive किए गए हैं; पुराने order records सुरक्षित हैं।
+2. नया catalog केवल owner द्वारा 09-12-2026 को दिए गए स्रोतों से बनाया जाएगा।
+3. हर pack size अलग product row होगी।
+4. Owner Admin Panel में हर product की सही photo, description और price डालेगा। Price खाली रहने पर customer को Request Price on WhatsApp दिखेगा।
+5. कोई generic या mismatched branded product photo नहीं लगाई जाएगी।
+6. Storefront में कोई minimum order amount नहीं है।
+7. Charges: ₹0–₹99 = ₹40 delivery + ₹10 handling + ₹15 small-cart; ₹100–₹299 = ₹35 delivery + ₹15 handling; ₹300–₹998 = ₹35 delivery; ₹999+ = सभी ये charges ₹0।
+8. Night charge ₹30, रात 9:00 PM से सुबह 7:00 AM (India time)।
+9. Delivery ETA label: 30–35 minutes (estimate only)।
+10. Terms, Delivery Policy, Cancellation/Return/Privacy policies और Supabase settings को अनावश्यक रूप से नहीं बदला गया।
+11. UPI/COD/Store Order controls अलग-अलग हैं।
+12. नई Product entry में photo upload अनिवार्य है; storage bucket setup SQL पहले चलाएँ।
 
-Important limitations:
-- This ZIP does not change Supabase database records or upload product images to Supabase Storage.
-- Exact product images for other branded SKUs still need verified product-specific source images or admin uploads. Unverified/mismatched packaged-product images are intentionally hidden rather than guessed.
-- Order acceptance remains controlled by the existing Supabase store_controls record.
-- Supabase config, UPI QR, Admin files, products.js and mrp-prices.js are preserved unchanged.
+महत्वपूर्ण: इस ZIP में नया storefront/admin code है; आज के source documents से सभी catalog rows अभी import नहीं की गई हैं। Photos और product details को source से verify करके ही जोड़ें।

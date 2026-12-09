@@ -44,7 +44,7 @@ Location text: Varsamedi, Anjar
 Official website URL: https://indraprovisionstores.github.io/stores/
 
 PWA / MOBILE APP UPDATE
-- Added manifest.json, service-worker.js and installable app icons in /icons/.
+- Added manifest.json, service-worker.js and installable app icons at the website root.
 - PWA install prompt appears when the browser supports beforeinstallprompt.
 - Service worker caches the app shell only. Supabase REST/Auth/Storage calls are not cached.
 - Offline mode can show the storefront shell and cached files; live inventory, account and data updates still need internet.
@@ -81,7 +81,7 @@ UPDATE 09 DECEMBER 2026 — SEARCH & FRESH PRODUCE
 - A search query searches across all categories instead of remaining trapped in a previously selected category.
 - Fruits and vegetables use a minimum 1 KG selection; larger quantities are available in the selector.
 - Fruit/vegetable price calculation uses the product base unit, pack size, or 1 KG default.
-- Existing Terms, Policies, service charges, order rules, WhatsApp order workflow, Admin, Supabase config and UPI QR are retained.
+- Existing Terms, Policies, confirmed charge rules, WhatsApp order workflow, Admin, Supabase config and UPI QR are retained.
 - Official URL remains https://indraprovisionstores.github.io/stores/
 
 IMPORTANT CATALOG NOTE

@@ -240,22 +240,32 @@
     const brand = $("newBrand").value.trim() || null;
     const pack_size = $("newPackSize").value.trim() || null;
     const unit = $("newUnit").value;
-    const description = $("newDescription").value.trim() || null;
+    const description = $("newDescription").value.trim();
+    const photoFile = $("newProductPhoto").files?.[0];
     const rawPrice = $("newPrice").value.trim();
     const price = rawPrice === "" ? null : Number(rawPrice);
-    if (!name_en || !category || (price !== null && (!Number.isFinite(price) || price < 0))) {
-      $("newProductMsg").textContent = "Product name, category और सही price भरें। Price खाली भी छोड़ सकते हैं।";
+    if (!name_en || !category || !description || !photoFile || (price !== null && (!Number.isFinite(price) || price < 0))) {
+      $("newProductMsg").textContent = "Product name, category, description और photo जरूरी हैं। Price खाली छोड़ सकते हैं।";
+      return;
+    }
+    if (!photoFile.type.startsWith("image/") || photoFile.size > 5 * 1024 * 1024) {
+      $("newProductMsg").textContent = "कृपया 5 MB से छोटी सही image चुनें।";
       return;
     }
     const btn = $("createProductBtn");
-    btn.disabled = true; btn.textContent = "Adding...";
-    $("newProductMsg").textContent = "Saving new product...";
+    btn.disabled = true; btn.textContent = "Uploading photo...";
+    $("newProductMsg").textContent = "Photo upload हो रही है...";
     try {
-      const row = { name_en, name_hi, category, brand, pack_size, unit, description, price, stock: 0, is_active: true };
+      const ext = (photoFile.name.split(".").pop() || "jpg").toLowerCase();
+      const photoPath = `new-products/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: photoError } = await db.storage.from("product-images").upload(photoPath, photoFile, { upsert: false, contentType: photoFile.type });
+      if (photoError) throw new Error("Photo upload failed: " + photoError.message + ". पहले SUPABASE_STORAGE_SETUP.sql चलाएँ।");
+      const { data: photoData } = db.storage.from("product-images").getPublicUrl(photoPath);
+      const row = { name_en, name_hi, category, brand, pack_size, unit, description, description_en: description, image_url: photoData.publicUrl, price, stock: 0, is_active: true };
       const { error } = await db.from("products").insert(row);
       if (error) throw error;
       $("newProductForm").reset();
-      $("newProductMsg").textContent = "Product added. अब नीचे उसकी Photo upload करें।";
+      $("newProductMsg").textContent = "Product, photo और description सफलतापूर्वक add हो गए।";
       await loadProducts();
     } catch (err) {
       $("newProductMsg").textContent = "Add Product Error: " + err.message;

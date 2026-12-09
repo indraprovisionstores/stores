@@ -5,3 +5,8 @@ INDRA MART CATALOG RULES
 - Price verify na ho to NULL / Price Request.
 - Photo verify na ho to image blank; fake/generic image nahi.
 - Current import only 209 source rows hai; full Gandhidham Blinkit catalogue nahi.
+
+- Storefront par sirf verified printed MRP dikhana hai; Blinkit ka discounted/sale price nahi.
+- MRP verify na ho to price NULL / Request MRP; kabhi guess nahi.
+- Delivery ETA display: 30–40 minutes (estimate only).
+- Existing delivery/handling/small-cart/night charges, payment controls aur all policies unchanged.

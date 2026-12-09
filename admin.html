@@ -47,7 +47,7 @@
       <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
       <section id="productsTab" class="panel">
         <div class="toolbar"><input id="search" placeholder="Product search..."><select id="categoryFilter"><option value="">All categories</option></select></div>
-        <p class="hint">नया Product यहाँ जोड़ें। Price खाली छोड़ेंगे तो ग्राहक को “Request Price on WhatsApp” दिखेगा। हर Size के लिए अलग Product बनाएँ।</p>
+        <p class="hint">नया Product यहाँ जोड़ें। MRP खाली छोड़ेंगे तो ग्राहक को “Request MRP on WhatsApp” दिखेगा। हर Size के लिए अलग Product बनाएँ।</p>
         <form id="newProductForm" class="panel" style="margin:12px 0;display:grid;gap:10px">
           <h3>नया Product जोड़ें</h3>
           <label>Product Name (English)<input id="newNameEn" required maxlength="160" placeholder="Product name"></label>
@@ -58,7 +58,7 @@
           <label>Unit<select id="newUnit"><option value="PC">PC</option><option value="KG">KG</option><option value="G">G</option><option value="L">L</option><option value="ML">ML</option></select></label>
           <label>Description<textarea id="newDescription" maxlength="1000" required placeholder="Product details"></textarea></label>
           <label>Product Photo (required)<input id="newProductPhoto" type="file" accept="image/*" required></label>
-          <label>Price (₹) — खाली छोड़ें तो Price Request<input id="newPrice" type="number" min="0" step="0.01" placeholder="Enter later"></label>
+          <label>Printed MRP (₹) — discount/sale price नहीं डालें<input id="newPrice" type="number" min="0" step="0.01" placeholder="Verified printed MRP"></label>
           <button type="submit" id="createProductBtn">Add New Product</button>
           <p id="newProductMsg" class="msg"></p>
         </form>

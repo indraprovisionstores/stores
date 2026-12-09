@@ -1,14 +1,11 @@
-INDRA MART - SOURCE CATALOG IMPORT
+INDRA MART — FRESH CATALOG IMPORT INSTRUCTIONS
 
-आज भेजे गए source documents से 759 अलग product rows तैयार की गई हैं।
-इसमें PSB Fruits & Vegetables list, SW Digitech phone accessories list,
-Pressfit electrical item list और TVS Motor Company parts catalogue शामिल हैं।
+1. Website ZIP upload aur Supabase catalog reset alag steps hain.
+2. GitHub Pages par stores-main folder ke andar ki website files repository root mein upload/replace karein.
+3. Supabase mein old product list ko clear karna ho to current backup ke baad SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql alag se run karein.
+4. Yeh reset script sirf public.products table ko clear karta hai. Orders, profiles, store_controls, payment settings, charges aur policies ko touch nahi karta. Foreign-key error aaye to ruk jaayein; constraints disable na karein.
+5. Naye product add karte waqt exact product photo, description, pack size aur verified printed MRP enter karein. Har pack-size/variant ki separate row honi chahiye.
+6. Packaged products ke liye printed MRP enter karein; Blinkit discounted/sale price enter na karein. Loose fruits/vegetables ke liye verified per-kg/per-unit rate use karein.
+7. MRP/rate verify na ho to field blank rakhein; storefront WhatsApp inquiry dikhayega. Koi price/photo guess na karein.
 
-महत्वपूर्ण:
-1. TODAY_SOURCE_CATALOG_IMPORT.sql को Supabase SQL Editor में केवल एक बार चलाएँ।
-2. यह पहले पुराने active products को inactive करता है और फिर आज के source से बने 759 products insert करता है। Existing order history delete नहीं होती।
-3. सभी imported prices NULL रखे हैं क्योंकि मालिक Admin Panel में खुद price डालेगा। जब तक price नहीं डालेंगे, storefront पर Price Request/WhatsApp विकल्प दिखना चाहिए।
-4. आज के PDFs में हर SKU की अलग verified product photo उपलब्ध नहीं है। इसलिए image_url खाली है; गलत या unrelated photo नहीं लगाई गई। जिन products की photo उपलब्ध हो, Admin से upload करें।
-5. TVS parts PDF dated 25-08-2009 है। Customer को sell करने से पहले vehicle/model compatibility confirm करें।
-6. SQL एक बार ही चलाएँ। दोबारा चलाने पर duplicate products बन सकते हैं।
-7. ZIP की files GitHub Pages में upload/replace करने के बाद cache refresh करें।
+Catalogue limitation: Blinkit ka complete Adipur/Gandhidham live SKU feed public downloadable source ke roop mein available nahi hai. Is ZIP mein complete live Blinkit catalogue preloaded nahi hai.

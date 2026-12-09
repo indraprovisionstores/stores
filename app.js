@@ -19,6 +19,18 @@ function money(n) {
   return "₹" + Number(n || 0).toLocaleString("en-IN");
 }
 
+// Storefront price is the verified printed MRP only. No sale/discount price is used.
+function mrpMoney(n) {
+  return "MRP " + money(n);
+}
+
+function productPriceText(p, amount = 0) {
+  const value = amount && isMeasuredProduct(p) ? getMeasuredPrice(p, amount) : Number(p?.price);
+  if (!Number.isFinite(value) || value <= 0) return tr("MRP पूछें", "MRP on request");
+  // Loose weight/volume goods are sold by rate, not by a printed pack MRP.
+  return isMeasuredProduct(p) ? money(value) : mrpMoney(value);
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>\"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;"
@@ -458,13 +470,6 @@ function getPackPrice(p, grams) {
 
   let value = base * grams / baseGrams;
 
-  const category = String(p.category || p.originalCategory || "").toLowerCase();
-  if (
-    (category.includes("vegetable") || category.includes("fresh produce")) &&
-    grams === 10000
-  ) {
-    value *= 0.90;
-  }
 
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -554,11 +559,11 @@ function renderProducts() {
 
           <div class="product-bottom">
             <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
-              ${productOrderReady(p, defaultPack) ? money(measured ? getMeasuredPrice(p, defaultPack) : Number(p.price)) : tr("भाव पूछें", "Price on Request")}
+              ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("MRP पूछें", "MRP on request")}
             </span>
             ${productOrderReady(p, defaultPack)
               ? `<button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ जोड़ें", "＋ Add")}</button>`
-              : `<button class="add-btn price-request-btn" onclick="requestProductPrice('${p.id}')">${tr("WhatsApp पर भाव पूछें", "Request Price on WhatsApp")}</button>`}
+              : `<button class="add-btn price-request-btn" onclick="requestProductPrice('${p.id}')">${tr("WhatsApp पर MRP पूछें", "Request MRP on WhatsApp")}</button>`}
           </div>
         </div>
       </article>
@@ -576,11 +581,11 @@ function renderProducts() {
         const ready = productOrderReady(product, amount);
         const priceTag = card?.querySelector(".price-tag");
         if (priceTag && product) {
-          priceTag.textContent = ready ? money(getMeasuredPrice(product, amount)) : tr("भाव पूछें", "Price on Request");
+          priceTag.textContent = ready ? productPriceText(product, amount) : tr("MRP पूछें", "MRP on request");
           priceTag.classList.toggle("price-pending", !ready);
         }
         if (button && product) {
-          button.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर भाव पूछें", "Request Price on WhatsApp");
+          button.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर MRP पूछें", "Request MRP on WhatsApp");
           button.classList.toggle("price-request-btn", !ready);
           button.onclick = ready ? () => addToCart(product.id) : () => requestProductPrice(product.id);
         }
@@ -595,7 +600,7 @@ function requestProductPrice(id) {
   if (!p) return;
   const pack = p.packSize || (isMeasuredProduct(p) ? measuredLabel(p, Number($("#pack-" + id)?.value || p.baseUnitGrams || 250)) : "1 PC");
   const name = currentLang === "hi" ? (p.nameHi || p.name) : p.name;
-  const message = `Namaste Indra Provision Store, mujhe is product ka price aur availability batayein:\\nProduct: ${name}\\nPack size: ${pack}\\nPlease confirm current price.`;
+  const message = `Namaste Indra Provision Store, mujhe is product ka printed MRP aur availability batayein:\\nProduct: ${name}\\nPack size: ${pack}\\nPlease confirm the printed MRP for this exact pack size.`;
   const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   const opened = window.open(url, "_blank");
   if (!opened) window.location.href = url;
@@ -684,7 +689,7 @@ function renderCart() {
       ${totals.smallCartCharge ? `<div class="summary-line"><span>${tr("स्मॉल कार्ट चार्ज", "Small Cart Charge")}</span><b>${money(totals.smallCartCharge)}</b></div>` : ""}
       ${totals.nightCharge ? `<div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>` : ""}
       <div class="summary-line total"><span>${tr("कुल रकम", "Grand Total")}</span><b>${money(totals.grandTotal)}</b></div>
-    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; दुकान कीमत और उपलब्धता की पुष्टि करेगी।", "Some product prices are not available yet. Request prices on WhatsApp; the store will confirm the price and availability.")}</p>`;
+    ` : `<p class="fee-note">${tr("कुछ सामान का verified MRP अभी उपलब्ध नहीं है। WhatsApp पर MRP पूछें; दुकान कीमत और उपलब्धता की पुष्टि करेगी।", "Verified MRP is not available for some items yet. Request the MRP on WhatsApp; the store will confirm price and availability.")}</p>`;
 
   }
   const nightNote = $("#nightChargeNote");
@@ -696,7 +701,7 @@ function renderCart() {
     sendButton.disabled = !rows.length;
     const hasPendingPrice = rows.some(item => cartUnitPrice(item) === null);
     sendButton.textContent = hasPendingPrice
-      ? tr("WhatsApp पर भाव पूछें ↗", "Request Price on WhatsApp ↗")
+      ? tr("WhatsApp पर MRP पूछें ↗", "Request MRP on WhatsApp ↗")
       : tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
   }
 }
@@ -719,7 +724,7 @@ function placeOrder() {
   if (!totals.pricesKnown) {
     const pending = rows.filter(item => cartUnitPrice(item) === null);
     const pendingLines = pending.map(item => `${item.p.name} (${item.p.packSize || "1 PC"}) × ${item.qty}`).join("\\n");
-    const message = `Namaste Indra Provision Store, please confirm price and availability for these products:\\n${pendingLines}\\nAfter price confirmation, I will place my order.`;
+    const message = `Namaste Indra Provision Store, please confirm printed MRP and availability for these products:\\n${pendingLines}\\nAfter price confirmation, I will place my order.`;
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
     const opened = window.open(url, "_blank");
     if (!opened) window.location.href = url;

@@ -350,7 +350,7 @@
           </div>
 
           <div class="price">
-            <label>Base Price (₹ / ${escapeHtml(p.unit === "L" ? "Litre" : p.unit === "KG" ? "KG" : "PC")})</label>
+            <label>Printed MRP (₹ / ${escapeHtml(p.unit === "L" ? "Litre" : p.unit === "KG" ? "KG" : "PC")})</label>
             <input
               class="rate"
               type="number"
@@ -400,7 +400,7 @@
     const is_active = card.querySelector(".visible-on-site").checked;
 
     if (price !== null && (!Number.isFinite(price) || price < 0)) {
-      alert("कृपया सही Price डालें।");
+      alert("कृपया सही printed MRP डालें।");
       return;
     }
 
@@ -435,7 +435,7 @@
     const p = products.find(x => String(x.id) === String(id));
     if (p) Object.assign(p, patch);
 
-    alert("Rate, Stock और Website Visibility Save हो गई!");
+    alert("MRP, Stock और Website Visibility Save हो गई!");
   }
 
   // UPLOAD PRODUCT PHOTO

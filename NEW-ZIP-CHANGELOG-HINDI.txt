@@ -1,0 +1,16 @@
+INDRA MART — FRESH STOREFRONT PACKAGE
+
+Is ZIP mein:
+1. Storefront ka refreshed quick-commerce layout/theme.
+2. Delivery promise ab har jagah “Delivery in 30–40 Minutes” hai (estimate only).
+3. Customer-facing product price label “MRP” hai. App products table ke existing price column ko printed MRP ke roop mein use karta hai.
+4. Admin mein bhi Printed MRP label hai. Sale/discount price ka koi field ya calculation nahi joda gaya.
+5. MRP verify na ho to product price blank rahega aur WhatsApp MRP inquiry dikhegi.
+6. Existing delivery charge calculation, night charge, no-minimum-order setting, UPI/COD controls, admin login, Supabase config aur policies.html ko nahi badla gaya.
+7. Optional SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql sirf public.products rows delete karta hai; orders/settings/policies nahi. Backup ke baad hi Supabase SQL Editor mein alag se chalayein. FK error aaye to ruk jaayein.
+
+CATALOGUE STATUS:
+Is ZIP mein Adipur/Gandhidham ke Blinkit ke aaj ke sabhi SKUs, verified printed MRP aur har product ki original photo abhi populated nahi hai. Blinkit ka complete local live catalogue publicly exportable nahi hai. Isliye koi price/photo guess nahi ki gayi. Product catalogue verified source data milne par import karna hoga.
+
+GITHUB PAGES:
+ZIP extract karke stores-main folder ke andar ki website files repository root mein upload/replace karein. SQL file GitHub par run nahi hoti; use Supabase SQL Editor mein hi run karna hai.

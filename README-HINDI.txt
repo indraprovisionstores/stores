@@ -1,13 +1,20 @@
 INDRA MART — GITHUB UPLOAD PACKAGE
 
-1) ZIP extract karein. `stores-main` folder ke ANDAR ki sabhi files existing GitHub Pages repository ke ROOT mein upload/replace karein.
-2) Commit karein. Official URL unchanged: https://indraprovisionstores.github.io/stores/
-3) Supabase SQL alag file hai: `INDRA_MART_SUPABASE_IMPORT_209.sql` (ZIP ke root mein bhi). SQL Editor mein run karne se pehle database backup lein.
+1) ZIP extract karein. `stores-main` folder ke ANDAR ki sabhi website files existing GitHub Pages repository ke ROOT mein upload/replace karein.
+2) Commit/publish karein. Official URL unchanged: https://indraprovisionstores.github.io/stores/
+3) Product database reset alag step hai. Current backup ke baad zarurat ho to `SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql` Supabase SQL Editor mein run karein. Isse sirf public.products rows delete hoti hain; orders, customer profiles, store controls, fees, UPI/COD aur policies modify nahi hote. FK error aaye to ruk jaayein.
 
-CATALOGUE KI SACHCHAI (IMPORTANT)
-Is SQL mein 209 rows hi hain jo aapke supplied source files se verify hui: 52 vegetables, 24 fruits, aur baaki phone/mobile accessories + electrical items. TVS Spare Parts exclude hain. Vegetables/Fruits 1 KG minimum hain. Mother Dairy ka koi product nahi hai; SQL mein Mother Dairy exclusion validation bhi hai.
+PRICE RULE
+- Packaged products ke liye customer-facing price verified printed MRP hi hoga. Blinkit ka discounted/sale price nahi dalna hai.
+- Loose fruits/vegetables jaise measured items ke liye verified per-kg/per-unit rate show hoga; unhe printed MRP nahi kahenge.
+- Exact MRP/rate verify na ho to price blank rakhein; customer WhatsApp par MRP/rate pooch sakta hai. Koi price ya photo guess nahi karni.
 
-Yeh Gandhidham Blinkit ki complete live catalogue nahi hai. Is package mein Blinkit Gandhidham ke sabhi live SKUs, dairy/grocery brands, har pack size aur verified photos/price ka data available nahi tha. Isliye ise complete Blinkit catalogue samajhkar publish na karein. Prices NULL aur stock 0 hain; exact product photos bhi source mein na hon to blank hain.
+DELIVERY & SETTINGS
+- Website label: Delivery in 30–40 Minutes (estimate only).
+- Existing delivery/handling/small-cart/night charges, no-minimum-order rule, UPI/COD controls, admin login, Supabase settings aur policy text unchanged.
+
+CATALOGUE KI SACHCHAI
+Is ZIP mein complete live Blinkit Adipur/Gandhidham SKU feed nahi hai. Blinkit ka PIN-specific complete inventory publicly downloadable nahi hai. Isliye yeh fresh website starter hai; all-store product catalogue aur today's verified MRPs abhi populate nahi hue hain.
 
 SQL WARNING
-SQL transaction `public.products` ki existing rows DELETE karke 209 source rows insert karta hai. Sirf tab run karein jab aap purane products replace karna chahte hon. Existing orders/history delete nahi karta. Agar FK constraint error aaye to constraints disable na karein; error share karein.
+GitHub Pages ZIP upload se Supabase database automatically reset nahi hota. SQL file ko Supabase SQL Editor mein alag se run karna hota hai.

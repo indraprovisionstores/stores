@@ -118,12 +118,12 @@
 
   // STORE ORDER CONTROL
   let acceptingOrders = true;
-  let acceptingCOD = true;
+  let acceptingCOD = true;\n  let acceptingUPI = true;
 
   async function loadStoreControl() {
     const { data, error } = await db
       .from("store_controls")
-      .select("accepting_orders, accepting_cod")
+      .select("accepting_orders, accepting_cod, accepting_upi")
       .eq("id", 1)
       .maybeSingle();
     if (error) {
@@ -131,7 +131,7 @@
       return;
     }
     acceptingOrders = data?.accepting_orders !== false;
-    acceptingCOD = data?.accepting_cod !== false;
+    acceptingCOD = data?.accepting_cod !== false;\n    acceptingUPI = data?.accepting_upi !== false;
     renderStoreControl();
     renderCODControl();
   }
@@ -191,6 +191,39 @@
       $("codControlMsg").textContent = "COD update failed: " + err.message;
     } finally {
       $("toggleCodBtn").disabled = false;
+    }
+  });
+
+
+  function renderUPIControl() {
+    $("upiStatusText").textContent = acceptingUPI
+      ? "UPI is ON. Customers can choose UPI (if orders are open)."
+      : "UPI is OFF. Customers cannot choose UPI.";
+    $("toggleUpiBtn").textContent = acceptingUPI ? "Turn OFF UPI" : "Turn ON UPI";
+    $("toggleUpiBtn").className = acceptingUPI ? "" : "secondary";
+  }
+
+  $("toggleUpiBtn").addEventListener("click", async () => {
+    if (!db) return;
+    const next = !acceptingUPI;
+    $("toggleUpiBtn").disabled = true;
+    $("upiControlMsg").textContent = "Saving UPI setting...";
+    try {
+      const { data, error } = await db
+        .from("store_controls")
+        .update({ accepting_upi: next, updated_at: new Date().toISOString() })
+        .eq("id", 1)
+        .select("accepting_upi")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Store control row not found or update permission denied.");
+      acceptingUPI = data.accepting_upi !== false;
+      renderUPIControl();
+      $("upiControlMsg").textContent = "UPI setting updated successfully.";
+    } catch (err) {
+      $("upiControlMsg").textContent = "UPI update failed: " + err.message;
+    } finally {
+      $("toggleUpiBtn").disabled = false;
     }
   });
 

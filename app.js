@@ -6,9 +6,9 @@ let activeCategory = "All";
 let currentLang = localStorage.getItem("indraLang") || "en";
 let products = [];
 let acceptingOrders = true;
-let acceptingCOD = true;
+let acceptingCOD = true;\nlet acceptingUPI = true;
 
-const MIN_ORDER_VALUE = 199;
+const MIN_ORDER_VALUE = 0;
 const whatsappNumber = "918733042025";
 const upiIds = ["indraprovisionstores@okhdfcbank", "indraprovisionstores@oksbi", "indraprovisionstores@okicici"];
 
@@ -77,11 +77,13 @@ function cartTotals(rows = cartEntries()) {
   const unitPrices = rows.map(item => cartUnitPrice(item));
   const pricesKnown = unitPrices.every(v => v !== null);
   const subtotal = pricesKnown ? rows.reduce((sum, item, i) => sum + unitPrices[i] * item.qty, 0) : null;
-  const serviceCharge = subtotal === null ? null : Math.round(subtotal * (subtotal <= 400 ? 0.10 : 0.08) * 100) / 100;
+  const deliveryCharge = subtotal === null ? null : subtotal <= 99 ? 40 : subtotal <= 998 ? 35 : 0;
+  const handlingCharge = subtotal === null ? null : subtotal <= 99 ? 10 : subtotal <= 299 ? 15 : 0;
+  const smallCartCharge = subtotal === null ? null : subtotal <= 99 ? 15 : 0;
   const indiaHour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const nightCharge = (indiaHour >= 21 || indiaHour < 7) ? 30 : 0;
-  const grandTotal = subtotal === null ? null : Math.round((subtotal + serviceCharge + nightCharge) * 100) / 100;
-  return { pricesKnown, subtotal, serviceCharge, nightCharge, grandTotal };
+  const grandTotal = subtotal === null ? null : Math.round((subtotal + deliveryCharge + handlingCharge + smallCartCharge + nightCharge) * 100) / 100;
+  return { pricesKnown, subtotal, deliveryCharge, handlingCharge, smallCartCharge, nightCharge, grandTotal };
 }
 
 function tr(hi, en) {
@@ -114,22 +116,22 @@ async function loadStoreStatus() {
   if (!connectSupabase()) return;
   const { data, error } = await supabaseClient
     .from("store_controls")
-    .select("accepting_orders, accepting_cod")
+    .select("accepting_orders, accepting_cod, accepting_upi")
     .eq("id", 1)
     .maybeSingle();
   if (error) { console.warn("Store status unavailable:", error.message); return; }
-  applyStoreStatus(data?.accepting_orders !== false, data?.accepting_cod !== false);
+  applyStoreStatus(data?.accepting_orders !== false, data?.accepting_cod !== false, data?.accepting_upi !== false);
   supabaseClient
     .channel("store-order-status")
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "store_controls", filter: "id=eq.1" }, payload => {
-      applyStoreStatus(payload.new?.accepting_orders !== false, payload.new?.accepting_cod !== false);
+      applyStoreStatus(payload.new?.accepting_orders !== false, payload.new?.accepting_cod !== false, payload.new?.accepting_upi !== false);
     })
     .subscribe();
 }
 
-function applyStoreStatus(isOpen, codEnabled = true) {
+function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   acceptingOrders = isOpen;
-  acceptingCOD = codEnabled;
+  acceptingCOD = codEnabled;\n  acceptingUPI = upiEnabled;
   const notice = $("#storeNotice");
   if (notice) notice.hidden = acceptingOrders;
   const orderButton = $("#placeOrder");
@@ -141,7 +143,16 @@ function applyStoreStatus(isOpen, codEnabled = true) {
   const codOption = $("#codPaymentOption");
   const codRadio = document.querySelector('input[name="payment"][value="Cash on Delivery"]');
   const upiRadio = document.querySelector('input[name="payment"][value="UPI"]');
+  const upiOption = upiRadio?.closest("label");
   if (codOption) codOption.hidden = !acceptingCOD;
+  if (upiOption) upiOption.hidden = !acceptingUPI;
+  if (upiRadio) {
+    upiRadio.disabled = !acceptingUPI;
+    if (!acceptingUPI && upiRadio.checked && codRadio && acceptingCOD) {
+      codRadio.checked = true;
+      $("#upiBox").hidden = true;
+    }
+  }
   if (codRadio) {
     codRadio.disabled = !acceptingCOD;
     if (!acceptingCOD && codRadio.checked && upiRadio) {
@@ -149,7 +160,9 @@ function applyStoreStatus(isOpen, codEnabled = true) {
       $("#upiBox").hidden = false;
     }
   }
-  if (acceptingCOD && codRadio && !upiRadio?.checked) codRadio.checked = true;
+  if (acceptingCOD && !acceptingUPI && codRadio) codRadio.checked = true;
+  const paymentField = document.querySelector(".payment-field");
+  if (paymentField) paymentField.hidden = !acceptingCOD && !acceptingUPI;
 }
 
 /* LOAD PRODUCTS FROM SUPABASE */
@@ -664,20 +677,18 @@ function renderCart() {
   if (summary) {
     summary.innerHTML = totals.pricesKnown ? `
       <div class="summary-line"><span>${tr("सामान की कीमत", "Product Total")}</span><b>${money(totals.subtotal)}</b></div>
-      <div class="summary-line"><span>${tr("Service Charge", "Service Charge")} (${totals.subtotal <= 400 ? "10%" : "8%"})</span><b>${money(totals.serviceCharge)}</b></div>
-      <div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>
+      <div class="summary-line"><span>${tr("डिलीवरी चार्ज", "Delivery Charge")}</span><b>${money(totals.deliveryCharge)}</b></div>
+      ${totals.handlingCharge ? `<div class="summary-line"><span>${tr("हैंडलिंग चार्ज", "Handling Charge")}</span><b>${money(totals.handlingCharge)}</b></div>` : ""}
+      ${totals.smallCartCharge ? `<div class="summary-line"><span>${tr("स्मॉल कार्ट चार्ज", "Small Cart Charge")}</span><b>${money(totals.smallCartCharge)}</b></div>` : ""}
+      ${totals.nightCharge ? `<div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>` : ""}
       <div class="summary-line total"><span>${tr("कुल रकम", "Grand Total")}</span><b>${money(totals.grandTotal)}</b></div>
-    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; कीमत मिलने के बाद ₹199 या उससे अधिक का ऑर्डर confirm कर सकते हैं।", "Some product prices are not available yet. Request prices on WhatsApp; once confirmed, the order must be ₹199 or more.")}</p>`;
-    if (totals.pricesKnown && totals.subtotal < MIN_ORDER_VALUE) {
-      summary.insertAdjacentHTML("beforeend", `<p class="fee-note minimum-order-note">${tr(`Minimum order ₹${MIN_ORDER_VALUE} है। Order करने के लिए ₹${money(MIN_ORDER_VALUE - totals.subtotal)} का और सामान जोड़ें।`, `Minimum order is ₹${MIN_ORDER_VALUE}. Add ${money(MIN_ORDER_VALUE - totals.subtotal)} more products to place an order.`)}</p>`);
-    } else {
-      summary.insertAdjacentHTML("beforeend", `<p class="fee-note minimum-order-note">${tr(`Minimum order: ₹${MIN_ORDER_VALUE} (delivery charge अलग)।`, `Minimum order: ₹${MIN_ORDER_VALUE} (delivery charge excluded).`)}</p>`);
-    }
+    ` : `<p class="fee-note">${tr("कुछ सामान की कीमत अभी उपलब्ध नहीं है। WhatsApp पर भाव पूछें; कीमत मिलने के बाद ₹199 या उससे अधिक का ऑर्डर confirm कर सकते हैं।", "Some product prices are not available yet. Request prices on WhatsApp; final amount and availability will be confirmed by the store.")}</p>`;
+
   }
   const nightNote = $("#nightChargeNote");
   if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 7 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 7 AM.") : tr("सुबह 7 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 7 AM to 9 PM.");
   const payButton = $("#payWithUpi");
-  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown || totals.subtotal < MIN_ORDER_VALUE;
+  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown;
   const sendButton = $("#placeOrder");
   if (sendButton) {
     sendButton.disabled = !rows.length;
@@ -741,7 +752,7 @@ function placeOrder() {
     return `${index + 1}. ${productName} (${unit}) × ${item.qty}${unitPrice === null ? " — MRP pending" : " — " + money(unitPrice * item.qty)}`;
   }).join("\n");
   const bill = totals.pricesKnown
-    ? `\nProduct Total: ${money(totals.subtotal)}\nService Charge (${totals.subtotal <= 400 ? "10%" : "8%"}): ${money(totals.serviceCharge)}\nNight Charge: ${money(totals.nightCharge)}\n*Grand Total: ${money(totals.grandTotal)}*`
+    ? `\nProduct Total: ${money(totals.subtotal)}\nDelivery Charge: ${money(totals.deliveryCharge)}\nHandling Charge: ${money(totals.handlingCharge)}\nSmall Cart Charge: ${money(totals.smallCartCharge)}\nNight Charge: ${money(totals.nightCharge)}\n*Grand Total: ${money(totals.grandTotal)}*`
     : "\nSome product MRP values are pending; final total will be confirmed by the store.";
 
   const msg =

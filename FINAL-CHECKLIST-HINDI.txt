@@ -1,20 +1,16 @@
-INDRA MART — CATALOG REVIEW STATUS (09-12-2026)
+INDRA MART — FINAL CHECKLIST (09-12-2026)
 
-Source CSV rows: 759
-TVS Spare Parts excluded: 550
-Remaining non-TVS source rows before produce size filter: 209
-Rows removed because fruit/vegetable pack size was below 1 KG or not a kg-size pack: 3
-Rows in filtered CSV: 206
+1. पुराने Supabase products inactive किए गए हैं; पुराने order records सुरक्षित हैं।
+2. नया catalog केवल owner द्वारा 09-12-2026 को दिए गए स्रोतों से बनाया जाएगा।
+3. हर pack size अलग product row होगी।
+4. Owner Admin Panel में हर product की सही photo, description और price डालेगा। Price खाली रहने पर customer को Request Price on WhatsApp दिखेगा।
+5. कोई generic या mismatched branded product photo नहीं लगाई जाएगी।
+6. Storefront में कोई minimum order amount नहीं है।
+7. Charges: ₹0–₹99 = ₹40 delivery + ₹10 handling + ₹15 small-cart; ₹100–₹299 = ₹35 delivery + ₹15 handling; ₹300–₹998 = ₹35 delivery; ₹999+ = सभी ये charges ₹0।
+8. Night charge ₹30, रात 9:00 PM से सुबह 7:00 AM (India time)।
+9. Delivery ETA label: 30–35 minutes (estimate only)।
+10. Terms, Delivery Policy, Cancellation/Return/Privacy policies और Supabase settings को अनावश्यक रूप से नहीं बदला गया।
+11. UPI/COD/Store Order controls अलग-अलग हैं।
+12. नई Product entry में photo upload अनिवार्य है; storage bucket setup SQL पहले चलाएँ।
 
-Fruits and Vegetables: only pack sizes >= 1 KG retained.
-All prices blank (NULL on import); stock 0.
-No product images are included in source CSV. Hindi names are also blank.
-Descriptions are generic source notes, not detailed product-specific descriptions.
-
-This ZIP is a corrected catalogue review package, NOT a fully photo-verified final product import.
-Do not run destructive SQL or publish as complete until photos/descriptions are verified.
-Existing storefront functionality, Admin, Supabase config, policies and payment files are retained.
-
-Confirmed checkout rules in app.js: ₹0-99: ₹40 delivery + ₹10 handling + ₹15 small-cart;
-₹100-299: ₹35 delivery + ₹15 handling; ₹300-998: ₹35 delivery; ₹999+: none.
-Night charge ₹30, 9 PM–7 AM India time. No minimum order. ETA 30–35 minutes.
+महत्वपूर्ण: इस ZIP में नया storefront/admin code है; आज के source documents से सभी catalog rows अभी import नहीं की गई हैं। Photos और product details को source से verify करके ही जोड़ें।

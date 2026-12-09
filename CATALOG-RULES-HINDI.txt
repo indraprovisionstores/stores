@@ -1,12 +1,7 @@
-INDRA MART — CATALOG RULES (09-12-2026)
-
-1. पुराने catalogue के सभी Supabase products inactive किए जाएँगे।
-2. पुराने products ग्राहक वेबसाइट और Admin active list में नहीं दिखेंगे।
-3. केवल 09-12-2026 को user द्वारा दिए गए source documents/lists से entries बनेंगी।
-4. हर अलग pack size अलग product row होगा।
-5. Source में price न हो तो price NULL रहेगा और ग्राहक को Price on request दिखेगा।
-6. Source में product photo न हो तो कोई नकली/अनुमानित branded photo नहीं लगाई जाएगी।
-7. Product list import पूरा होने तक website पर नया catalogue खाली रह सकता है।
-8. Store controls, Supabase config, Admin, policies, UPI QR और checkout files preserve किए गए हैं।
-
-आज उपलब्ध स्रोत: Vegetable/Fruits PDF; Phone Accessories PDF; Electrical Items PDF; TVS Parts Catalogue PDF; grocery checklist image; Blinkit app screen recordings.
+INDRA MART CATALOG RULES
+- Mother Dairy ka ek bhi product add nahi karna.
+- Vegetables aur Fruits minimum 1 KG.
+- TVS Spare Parts exclude.
+- Price verify na ho to NULL / Price Request.
+- Photo verify na ho to image blank; fake/generic image nahi.
+- Current import only 209 source rows hai; full Gandhidham Blinkit catalogue nahi.

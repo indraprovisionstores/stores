@@ -1,15 +1,11 @@
-INDRA MART — RELEASE NOTES (09-12-2026)
-
-- Old local catalog and MRP override list are empty.
-- Old Supabase products are marked inactive by the supplied reset SQL; order history is preserved.
-- Customer storefront shows Welcome to our INDRA MART (no welcome popup).
-- Product price missing/blank: customer sees Price on Request and can open WhatsApp inquiry.
-- Admin add-product form now requires a product photo and description; price may remain blank.
-- Every pack size is a separate product row.
-- Store order, COD and UPI controls remain independent.
-- Charge tiers and 30–35 minute delivery estimate retained.
-- Policies page preserved.
-- Service-worker cache version and icon paths corrected.
-
-CATALOG STATUS
-This release is a clean storefront/admin base. It does not yet contain a complete verified import of every product from today's source documents. Do not describe the catalog as fully populated until source rows and exact photos have been reviewed/imported.
+INDRA MART FINAL CATALOG PACKAGE — 09 DECEMBER 2026
+- Replaced catalog import with all 209 non-TVS rows from today's supplied source catalog.
+- Excluded all 550 TVS Spare Parts rows.
+- Product price=NULL, stock=0, active=TRUE; no guessed photos.
+- SQL performs transactional delete-and-replace of public.products; backup first.
+- Delivery fee rules retained: ₹0–99 ₹40 delivery + ₹10 handling + ₹15 small-cart; ₹100–299 ₹35 delivery + ₹15 handling; ₹300–998 ₹35 delivery; ₹999+ no delivery/handling/small-cart fee.
+- Night fee ₹30 from 9 PM through 7 AM; no minimum order; no 10%/8% service fee.
+- Delivery ETA 30–35 minutes.
+- Existing WhatsApp, UPI IDs, COD/UPI controls, Admin, policies, Supabase config and UPI QR retained.
+- Night-charge policy text corrected to 7 AM; PWA cache version updated.
+- Official URL unchanged: https://indraprovisionstores.github.io/stores/

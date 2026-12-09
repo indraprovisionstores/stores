@@ -1,22 +1,7 @@
-INDRA MART — FINAL PATCH REVIEW
-तारीख: 06 दिसंबर 2026
-
-इस पैकेज में किए गए सुधार:
-1. ग्राहक वेबसाइट पर INDRA MART ब्रांडिंग लागू की गई।
-2. Welcome Popup को CSS से जबरन छिपाने वाला नियम हटाया गया।
-3. Fixed pack-size वाले उत्पाद Cart और WhatsApp inquiry में अपना असली pack size दिखाते हैं; उन्हें गलत तरीके से 1 PC नहीं दिखाया जाएगा।
-4. 10 kg discount की category जाँच Vegetables और Fresh Produce दोनों नामों पर काम करती है।
-5. Supabase client एक ही बार बनाया जाता है और फिर reuse होता है।
-6. Product catalogue से आने वाले text/image attributes को HTML में डालने से पहले escape किया जाता है।
-7. JavaScript syntax checks सफल रहे और CSS braces संतुलित हैं।
-
-जैसा पहले तय था:
-- Customer checkout अभी Price Inquiry है, confirmed order/payment checkout नहीं।
-- WhatsApp संदेश ग्राहक को स्वयं Send करना होगा।
-- Admin Panel, Supabase config, policies और UPI QR file सुरक्षित रखे गए हैं।
-- आधिकारिक URL नहीं बदला गया: https://indraprovisionstores.github.io/stores/
-
-ध्यान दें:
-- नई files अभी GitHub Pages पर publish नहीं हुई हैं।
-- CSV में 644 products हैं; सभी price खाली और stock 0 हैं। Import करने से पहले कीमत/stock भरें या अपने database workflow के अनुसार जाँचें।
-- यह JioMart का live/complete catalogue feed नहीं है।
+INDRA MART — PACKAGE REVIEW
+- Existing storefront/Admin/Supabase config and policy files retained from supplied website package.
+- Import contains 209 source-derived rows only; it is not a complete Gandhidham Blinkit feed.
+- Mother Dairy is excluded and SQL validation rejects any matching product/brand.
+- Vegetables/Fruits use 1 KG minimum. TVS Spare Parts excluded.
+- Price NULL, stock 0; missing verified photos remain blank.
+- Official URL unchanged: https://indraprovisionstores.github.io/stores/

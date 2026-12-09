@@ -1,0 +1,26 @@
+INDRA MART — FINAL CATALOG RESET & IMPORT (09-12-2026)
+
+इस ZIP में:
+- आज के source catalog से 209 non-TVS products.
+- TVS Spare Parts के 550 products शामिल नहीं हैं.
+- सभी imported products active हैं; stock 0 है; price NULL है.
+- source में Hindi names blank थे, इसलिए name_hi में source English name रखा गया है.
+- verified individual photo न होने पर image_url NULL है.
+- checkout में आज के तय charges लागू हैं; कोई 10%/8% service charge नहीं.
+- रात का ₹30 charge 9 PM से 7 AM तक.
+- delivery ETA 30–35 minutes; minimum order नहीं.
+
+महत्वपूर्ण database step:
+1. Supabase का backup लें.
+2. SQL Editor में TODAY_SOURCE_CATALOG_IMPORT.sql खोलें.
+3. पूरा SQL एक बार run करें. यह public.products की मौजूदा rows delete करके 209 source rows डालता है.
+4. अगर foreign-key error आए तो रुकें और error भेजें. Order history या constraints को खुद delete/disable न करें.
+5. Success के बाद public.products में 209 rows, 0 TVS rows और 0 non-NULL prices verify करें.
+
+Website publish:
+1. ZIP extract करें.
+2. stores-main के अंदर की सभी files existing GitHub Pages repository के root में replace/upload करें.
+3. Commit करें; official URL नहीं बदलेगा: https://indraprovisionstores.github.io/stores/
+4. Chrome में hard refresh करें; पुराने PWA cache के लिए site data/cache clear करके दोबारा खोलें.
+
+यह ZIP live website या Supabase को अपने-आप update नहीं करता. GitHub upload और SQL run अलग से करना होगा.

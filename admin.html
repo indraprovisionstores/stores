@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=6-codfix"></script>
+  <script defer src="admin.js?v=7-payment-controls"></script>
 </head>
 <body>
   <main class="wrap">
@@ -36,6 +36,13 @@
         <p id="codStatusText" class="hint">Loading COD status...</p>
         <button id="toggleCodBtn" type="button">Loading...</button>
         <p id="codControlMsg" class="msg"></p>
+      </section>
+      <section class="panel order-control">
+        <h2>UPI Payment Control</h2>
+        <p class="muted">UPI OFF करने पर ग्राहक UPI नहीं चुन पाएँगे। COD अलग से नियंत्रित होगा।</p>
+        <p id="upiStatusText" class="hint">Loading UPI status...</p>
+        <button id="toggleUpiBtn" type="button">Loading...</button>
+        <p id="upiControlMsg" class="msg"></p>
       </section>
       <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
       <section id="productsTab" class="panel">

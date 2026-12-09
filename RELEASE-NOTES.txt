@@ -22,3 +22,4 @@ PWA ADDITION
 - Added service worker with app-shell caching and navigation fallback.
 - Kept Supabase API/Auth/Storage requests network-only; live data is not cached.
 - Added browser install prompt button when supported.
+\nAdmin controls: Store Orders, Cash on Delivery (COD), and UPI Payment can be switched ON/OFF independently. Run UPI_CONTROL_MIGRATION.sql once in Supabase before using the new UPI switch.\n

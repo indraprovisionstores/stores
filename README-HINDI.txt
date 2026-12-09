@@ -2,7 +2,7 @@ INDRA PROVISION STORE — BLINKIT-INSPIRED ALL-PLUS WEBSITE
 
 WHAT THIS PACKAGE CONTAINS
 - Website storefront, responsive CSS, product catalogue, Supabase configuration and Admin Panel.
-- A supplied database import CSV with 644 product records.
+- Product list intentionally blank; add only products from the new lists supplied by the store owner.
 - Store policies and existing admin/storage SQL setup files.
 - The official website URL remains unchanged:
   https://indraprovisionstores.github.io/stores/
@@ -73,3 +73,16 @@ GitHub Pages पर अपडेट के लिए ZIP extract करके st
 - CSS/JS cache versions अपडेट किए गए हैं ताकि पुराने मोबाइल cache से पुरानी styling/load न हो।
 - ध्यान दें: इस ZIP के 644-row CSV में सभी price fields blank और stock 0 हैं। इसलिए जिन products की सही MRP Supabase या verified MRP map में नहीं है, वे अब भी “Price on Request” दिखेंगे। यह जानबूझकर है; कीमत का अनुमान नहीं लगाया गया।
 - Existing Supabase URL/key, QR image, admin files और database data को नहीं बदला गया।
+
+
+UPDATE 09 DECEMBER 2026 — SEARCH & FRESH PRODUCE
+- Product search now checks product name, Hindi name, brand, pack size, category and descriptions.
+- Search is token-based and recognizes common query variants such as litre/liter and Lijjat/Papad spellings.
+- A search query searches across all categories instead of remaining trapped in a previously selected category.
+- Fruits and vegetables use a minimum 1 KG selection; larger quantities are available in the selector.
+- Fruit/vegetable price calculation uses the product base unit, pack size, or 1 KG default.
+- Existing Terms, Policies, service charges, order rules, WhatsApp order workflow, Admin, Supabase config and UPI QR are retained.
+- Official URL remains https://indraprovisionstores.github.io/stores/
+
+IMPORTANT CATALOG NOTE
+The product catalogue files in this ZIP are blank by design. This update adds search and quantity behaviour, but it does not yet contain the complete Blinkit Gandhidham inventory. Products must be added from the lists/screenshots/catalogues supplied by the owner. Existing Supabase database rows are not deleted by uploading this ZIP.

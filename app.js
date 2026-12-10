@@ -376,47 +376,76 @@ function categoryLabel(cat) {
   return currentLang === "hi" ? (categoryHindi[cat] || cat) : cat;
 }
 
+/* Screenshot-style category sections: tiles filter the existing product records. */
+const displayCategorySections = [
+  { title:"Grocery & Kitchen", hi:"किराना और किचन", tiles:[
+    ["Vegetables & Fruits","सब्ज़ियाँ और फल",["vegetable","fruit"],"🥬"],
+    ["Atta, Rice & Dal","आटा, चावल और दाल",["atta","flour","rice","dal","pulse","grocery","staple"],"🌾"],
+    ["Oil, Ghee & Masala","तेल, घी और मसाले",["oil","ghee","masala","spice"],"🫙"],
+    ["Dairy & Bread","डेयरी और ब्रेड",["dairy","milk","bread"],"🥛"],
+    ["Bakery & Biscuits","बेकरी और बिस्कुट",["bakery","biscuit","cookie"],"🍪"],
+    ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",["dry fruit","nut","cereal"],"🥜"],
+    ["Plant Based Meat","प्लांट-बेस्ड मीट",["plant based","plant-based"],"🥗"],
+    ["Kitchenware & Appliances","किचनवेयर और अप्लायंसेज़",["kitchen","cookware","appliance"],"🍳"]
+  ]},
+  { title:"Snacks & Drinks", hi:"स्नैक्स और पेय", tiles:[
+    ["Chips & Namkeen","चिप्स और नमकीन",["snack","chips","namkeen"],"🥔"],
+    ["Sweets & Chocolates","मिठाई और चॉकलेट",["sweet","chocolate","confection"],"🍫"],
+    ["Drinks & Juices","ड्रिंक्स और जूस",["drink","juice","beverage"],"🧃"],
+    ["Tea, Coffee & Beverages","चाय, कॉफी और पेय",["tea","coffee"],"☕"],
+    ["Instant Food","इंस्टेंट फूड",["instant","noodle","ready to eat"],"🍜"],
+    ["Sauces & Spreads","सॉस और स्प्रेड्स",["sauce","spread","ketchup"],"🥫"],
+    ["Paan Corner","पान कॉर्नर",["paan","mouth freshener","mukhwas"],"🌿"],
+    ["Ice Creams","आइसक्रीम",["ice cream","frozen dessert"],"🍦"]
+  ]},
+  { title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर", tiles:[
+    ["Bath & Body","बाथ और बॉडी",["bath","body","soap"],"🧼"],
+    ["Hair","हेयर केयर",["hair"],"🧴"],
+    ["Skin & Face","स्किन और फेस",["skin","face"],"🧴"],
+    ["Beauty & Cosmetics","ब्यूटी और कॉस्मेटिक्स",["beauty","cosmetic","makeup"],"💄"],
+    ["Feminine Hygiene","फेमिनिन हाइजीन",["feminine","sanitary"],"🌸"],
+    ["Baby Care","बेबी केयर",["baby","infant"],"🍼"],
+    ["Health & Pharma","हेल्थ और फार्मा",["health","pharma","first aid","otc"],"🩹"],
+    ["Sexual Wellness","सेक्सुअल वेलनेस",["sexual wellness","condom","lubricant"],"💗"]
+  ]},
+  { title:"Household Essentials", hi:"घर की ज़रूरतें", tiles:[
+    ["Home & Lifestyle","होम और लाइफस्टाइल",["home","lifestyle","decor"],"🏠"],
+    ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",["clean","repellent","detergent"],"🧹"],
+    ["Electronics","इलेक्ट्रॉनिक्स",["electronic","mobile","electrical"],"🔌"],
+    ["Stationery & Games","स्टेशनरी और गेम्स",["stationery","game","toy","book"],"🎲"]
+  ]}
+];
+let selectedDisplayTile = null;
+function tileMatchesProduct(tile, product) {
+  const category = String(product.originalCategory || product.category || "").toLowerCase();
+  const name = String(product.name || "").toLowerCase();
+  return tile[2].some(term => category.includes(term) || (term.length > 5 && name.includes(term)));
+}
+function displayTileImage(tile) {
+  const p = products.find(item => tileMatchesProduct(tile, item) && item.image);
+  return p ? p.image : "";
+}
 function buildCategoryTiles() {
   const host = $("#categoryGrid");
-  const known = new Set(categoryGroups.map(g => g.key));
-  const extraGroups = [...new Set(products.map(p => p.category).filter(Boolean))]
-    .filter(cat => !known.has(cat))
-    .sort((a, b) => a.localeCompare(b))
-    .map(cat => ({
-      key: cat,
-      label: cat,
-      hi: categoryHindi[cat] || cat,
-      icon: "🛒",
-      source: [cat]
-    }));
-  const populatedGroups = categoryGroups.filter(group =>
-    products.some(item => group.source.includes(item.originalCategory || item.category))
-  );
-  const groups = [...populatedGroups, ...extraGroups];
-  if (activeCategory !== "All" && !groups.some(group => group.key === activeCategory)) {
-    activeCategory = "All";
-  }
-  host.innerHTML = `
-    <button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All">
-      <span>🛍️</span><b>${tr("सभी सामान","All")}</b>
-    </button>
-  ` + groups.map(group => `
-    <button class="category-tile category-photo-tile ${activeCategory === group.key ? "active" : ""}"
-      data-category="${group.key}">
-      <img loading="lazy" src="${categoryImage(group)}" alt="${group.label}"
-        onerror="this.onerror=null;this.src='https://placehold.co/500x360/292932/ffffff?text=Category'">
-      <b>${currentLang === "hi" ? group.hi : group.label}</b>
-    </button>
-  `).join("");
-
-  host.querySelectorAll(".category-tile").forEach(button => {
-    button.addEventListener("click", () => {
-      activeCategory = button.dataset.category;
-      buildCategoryTiles();
-      renderProducts();
-      document.querySelector(".products-section")?.scrollIntoView({behavior:"smooth"});
-    });
-  });
+  host.innerHTML = `<button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All"><span>🛍️</span><b>${tr("सभी सामान","All")}</b></button>` + displayCategorySections.map((section, si) => `
+    <section class="category-display-section">
+      <h3>${currentLang === "hi" ? section.hi : section.title}</h3>
+      <div class="category-display-grid">${section.tiles.map((tile, ti) => {
+        const key = `display-${si}-${ti}`, image = displayTileImage(tile);
+        return `<button class="category-tile category-photo-tile ${selectedDisplayTile === key ? "active" : ""}" data-display-tile="${key}" data-category="${key}">
+          <span class="category-display-image">${image ? `<img loading="lazy" src="${escapeHTML(image)}" alt="">` : tile[3]}</span>
+          <b>${currentLang === "hi" ? tile[1] : tile[0]}</b>
+        </button>`;
+      }).join("")}</div>
+    </section>`).join("");
+  host.querySelectorAll(".category-tile").forEach(button => button.addEventListener("click", () => {
+    const key = button.dataset.displayTile;
+    selectedDisplayTile = key || null;
+    activeCategory = key || "All";
+    buildCategoryTiles();
+    renderProducts();
+    if (key) document.querySelector(".products-section")?.scrollIntoView({behavior:"smooth"});
+  }));
 }
 
 /* WEIGHT AND PRICE */
@@ -493,7 +522,7 @@ function renderProducts() {
   const q = $("#searchInput").value.trim().toLowerCase();
 
   const list = products.filter(p =>
-    (activeCategory === "All" || p.category === activeCategory) &&
+    (activeCategory === "All" || (selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); const tile = displayCategorySections[si]?.tiles[ti]; return tile ? tileMatchesProduct(tile, p) : false; })() : p.category === activeCategory)) &&
     (
       !q ||
       (
@@ -508,9 +537,8 @@ function renderProducts() {
   );
 
   $("#productHeading").textContent =
-    activeCategory === "All"
-      ? tr("All Products", "All Products")
-      : categoryLabel(activeCategory);
+    activeCategory === "All" ? tr("All Products", "All Products") :
+    (selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); const tile = displayCategorySections[si]?.tiles[ti]; return tile ? (currentLang === "hi" ? tile[1] : tile[0]) : tr("All Products","All Products"); })() : categoryLabel(activeCategory));
 
   $("#resultCount").textContent =
     list.length + " " + tr("सामान", "items");

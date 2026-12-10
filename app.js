@@ -519,9 +519,9 @@ function getPackPrice(p, grams) {
 }
 
 function productOrderReady(p, amount = 0) {
-  if (!p) return false;
-  const value = amount && isMeasuredProduct(p) ? getMeasuredPrice(p, amount) : Number(p.price);
-  return Number.isFinite(value) && value > 0;
+  // Price is not required to add an item to cart.
+  // Missing prices are requested together on WhatsApp at checkout.
+  return Boolean(p);
 }
 
 /* SHOW PRODUCTS */
@@ -628,9 +628,9 @@ function renderProducts() {
           priceTag.classList.toggle("price-pending", !ready);
         }
         if (button && product) {
-          button.textContent = ready ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर MRP पूछें", "Request MRP on WhatsApp");
-          button.classList.toggle("price-request-btn", !ready);
-          button.onclick = ready ? () => addToCart(product.id) : () => requestProductPrice(product.id);
+          button.textContent = tr("＋ जोड़ें", "＋ Add");
+          button.classList.remove("price-request-btn");
+          button.onclick = () => addToCart(product.id);
         }
       });
     }
@@ -652,12 +652,6 @@ function requestProductPrice(id) {
 function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
-  const amountCheck = isMeasuredProduct(p) ? Number($("#pack-" + id)?.value || p.baseUnitGrams || 250) : 0;
-  if (!productOrderReady(p, amountCheck)) {
-    requestProductPrice(id);
-    return;
-  }
-
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : p.baseUnitGrams))
     : 0;
@@ -765,9 +759,12 @@ function placeOrder() {
 
   const totals = cartTotals(rows);
   if (!totals.pricesKnown) {
-    const pending = rows.filter(item => cartUnitPrice(item) === null);
-    const pendingLines = pending.map(item => `${item.p.name} (${item.p.packSize || "1 PC"}) × ${item.qty}`).join("\\n");
-    const message = `Namaste Indra Provision Store, please confirm printed MRP and availability for these products:\\n${pendingLines}\\nAfter price confirmation, I will place my order.`;
+    const requestLines = rows.map((item, index) => {
+      const pack = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
+      const unitPrice = cartUnitPrice(item);
+      return `${index + 1}. ${item.p.name} (${pack}) × ${item.qty} — ${unitPrice === null ? "MRP pending; please confirm price and availability" : money(unitPrice) + " each"}`;
+    }).join("\\n");
+    const message = `Namaste Indra Provision Store, please confirm the printed MRP and availability for my cart:\\n${requestLines}\\nPlease confirm the final total and delivery charges. I will confirm the order after your reply.`;
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
     const opened = window.open(url, "_blank");
     if (!opened) window.location.href = url;

@@ -1,7 +1,7 @@
 /* INDRA MART PWA service worker
  * Cache only the app shell. Supabase/API requests are always network-only.
  */
-const CACHE_NAME = "indra-mart-quick-commerce-mrp-20261209d";
+const CACHE_NAME = "indra-mart-quick-commerce-mrp-20261211-admin-all-products-1";
 const APP_SHELL = [
   "./",
   "./index.html",

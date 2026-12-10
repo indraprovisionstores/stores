@@ -274,24 +274,40 @@
     }
   });
 
-  // LOAD PRODUCTS
+  // LOAD ALL ACTIVE PRODUCTS IN PAGES.
+  // Supabase commonly caps a single response at 1,000 rows; without range()
+  // the Admin could show only the first page and hide newer catalogue items.
   async function loadProducts() {
-    $("productList").textContent = "Loading products...";
+    $("productList").textContent = "Loading all active products...";
 
-    const { data, error } = await db
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("category")
-      .order("name_en");
+    const pageSize = 500;
+    const allProducts = [];
+    let from = 0;
 
-    if (error) {
-      $("productList").textContent =
-        "Products Error: " + error.message;
-      return;
+    while (true) {
+      const to = from + pageSize - 1;
+      const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("category", { ascending: true })
+        .order("name_en", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to);
+
+      if (error) {
+        $("productList").textContent =
+          "Products Error: " + error.message;
+        return;
+      }
+
+      const page = data || [];
+      allProducts.push(...page);
+      if (page.length < pageSize) break;
+      from += pageSize;
     }
 
-    products = data || [];
+    products = allProducts;
 
     const cats = [
       ...new Set(products.map(p => p.category).filter(Boolean))
@@ -304,6 +320,10 @@
       ).join("");
 
     renderProducts();
+    const countNote = document.createElement("p");
+    countNote.className = "hint";
+    countNote.textContent = `कुल ${products.length} active products लोड हुए हैं। Search और category filter से MRP set करें।`;
+    $("productList").prepend(countNote);
   }
 
   // DISPLAY PRODUCTS

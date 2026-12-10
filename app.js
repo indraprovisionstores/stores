@@ -379,47 +379,62 @@ function categoryLabel(cat) {
 /* Screenshot-style category sections: tiles filter the existing product records. */
 const displayCategorySections = [
   { title:"Grocery & Kitchen", hi:"किराना और किचन", tiles:[
-    ["Vegetables & Fruits","सब्ज़ियाँ और फल",["vegetable","fruit"],"🥬"],
-    ["Atta, Rice & Dal","आटा, चावल और दाल",["atta","flour","rice","dal","pulse","grocery","staple"],"🌾"],
-    ["Oil, Ghee & Masala","तेल, घी और मसाले",["oil","ghee","masala","spice"],"🫙"],
-    ["Dairy & Bread","डेयरी और ब्रेड",["dairy","milk","bread"],"🥛"],
-    ["Bakery & Biscuits","बेकरी और बिस्कुट",["bakery","biscuit","cookie"],"🍪"],
-    ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",["dry fruit","nut","cereal"],"🥜"],
-    ["Plant Based Meat","प्लांट-बेस्ड मीट",["plant based","plant-based"],"🥗"],
-    ["Kitchenware & Appliances","किचनवेयर और अप्लायंसेज़",["kitchen","cookware","appliance"],"🍳"]
+    ["Vegetables & Fruits","सब्ज़ियाँ और फल",["vegetable","fruit"],"🥬",["Vegetables & Fruits","Vegetables and Fruits","Fruits & Vegetables","Fresh Produce","Vegetables","Fruits","Flower Vegetables & Beans","Tropical & Regional Fruits"]],
+    ["Atta, Rice & Dal","आटा, चावल और दाल",["atta","flour","rice","dal","pulse","grocery","staple"],"🌾",["Atta, Rice & Dal","Atta, Flour & Rava","Rice & Poha","Dals & Pulses","Grocery & Staples","Grocery","Grocery Items","Daily Essentials & Grocery","Staples","Salt, Sugar & Jaggery","Besan, Sooji & Maida","Rajma, Chhole & Other Pulses"]],
+    ["Oil, Ghee & Masala","तेल, घी और मसाले",["oil","ghee","masala","spice"],"🫙",["Oil, Ghee & Masala","Oils & Ghee","Cooking Oil & Ghee","Spices & Masala","Masala & Spices"]],
+    ["Dairy & Bread","डेयरी और ब्रेड",["dairy","milk","bread"],"🥛",["Dairy & Bread","Dairy & Bakery","Dairy Products","Dairy","Bread"]],
+    ["Bakery & Biscuits","बेकरी और बिस्कुट",["bakery","biscuit","cookie"],"🍪",["Bakery & Biscuits","Bakery","Biscuits","Bakery & Bakery"]],
+    ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",["dry fruit","nut","cereal"],"🥜",["Dry Fruits & Cereals","Dry Fruits","Dry Fruits & Nuts","Berries & Dry Fruits","Nuts & Seeds","Cereals"]],
+    ["Plant Based Meat","प्लांट-बेस्ड मीट",["plant based","plant-based"],"🥗",["Plant Based Meat","Plant-Based Meat"]],
+    ["Kitchenware & Appliances","किचनवेयर और अप्लायंसेज़",["kitchen","cookware","appliance"],"🍳",["Kitchenware & Appliances","Home & Kitchen","Kitchen & Dining","Cookware","Storage & Organization"]]
   ]},
   { title:"Snacks & Drinks", hi:"स्नैक्स और पेय", tiles:[
-    ["Chips & Namkeen","चिप्स और नमकीन",["snack","chips","namkeen"],"🥔"],
-    ["Sweets & Chocolates","मिठाई और चॉकलेट",["sweet","chocolate","confection"],"🍫"],
-    ["Drinks & Juices","ड्रिंक्स और जूस",["drink","juice","beverage"],"🧃"],
-    ["Tea, Coffee & Beverages","चाय, कॉफी और पेय",["tea","coffee"],"☕"],
-    ["Instant Food","इंस्टेंट फूड",["instant","noodle","ready to eat"],"🍜"],
-    ["Sauces & Spreads","सॉस और स्प्रेड्स",["sauce","spread","ketchup"],"🥫"],
-    ["Paan Corner","पान कॉर्नर",["paan","mouth freshener","mukhwas"],"🌿"],
-    ["Ice Creams","आइसक्रीम",["ice cream","frozen dessert"],"🍦"]
+    ["Chips & Namkeen","चिप्स और नमकीन",["snack","chips","namkeen"],"🥔",["Chips & Namkeen","Chips, Namkeen & More","Snacks & Beverages","Namkeen","Chips"]],
+    ["Sweets & Chocolates","मिठाई और चॉकलेट",["sweet","chocolate","confection"],"🍫",["Sweets & Chocolates","Sweets","Chocolates","Confectionery"]],
+    ["Drinks & Juices","ड्रिंक्स और जूस",["drink","juice","beverage"],"🧃",["Drinks & Juices","Juices","Beverages","Soft Drinks"]],
+    ["Tea, Coffee & Beverages","चाय, कॉफी और पेय",["tea","coffee"],"☕",["Tea, Coffee & Beverages","Tea & Coffee","Tea","Coffee"]],
+    ["Instant Food","इंस्टेंट फूड",["instant","noodle","ready to eat"],"🍜",["Instant Food","Ready to Eat","Noodles"]],
+    ["Sauces & Spreads","सॉस और स्प्रेड्स",["sauce","spread","ketchup"],"🥫",["Sauces & Spreads","Sauces","Spreads"]],
+    ["Paan Corner","पान कॉर्नर",["paan","mouth freshener","mukhwas"],"🌿",["Paan Corner","Mouth Fresheners","Mukhwas"]],
+    ["Ice Creams","आइसक्रीम",["ice cream","frozen dessert"],"🍦",["Ice Creams","Ice Cream","Frozen Desserts"]]
   ]},
   { title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर", tiles:[
-    ["Bath & Body","बाथ और बॉडी",["bath","body","soap"],"🧼"],
-    ["Hair","हेयर केयर",["hair"],"🧴"],
-    ["Skin & Face","स्किन और फेस",["skin","face"],"🧴"],
-    ["Beauty & Cosmetics","ब्यूटी और कॉस्मेटिक्स",["beauty","cosmetic","makeup"],"💄"],
-    ["Feminine Hygiene","फेमिनिन हाइजीन",["feminine","sanitary"],"🌸"],
-    ["Baby Care","बेबी केयर",["baby","infant"],"🍼"],
-    ["Health & Pharma","हेल्थ और फार्मा",["health","pharma","first aid","otc"],"🩹"],
-    ["Sexual Wellness","सेक्सुअल वेलनेस",["sexual wellness","condom","lubricant"],"💗"]
+    ["Bath & Body","बाथ और बॉडी",["bath","body","soap"],"🧼",["Bath & Body","Bath and Body","Personal Care","Oral Care"]],
+    ["Hair","हेयर केयर",["hair"],"🧴",["Hair","Hair Care"]],
+    ["Skin & Face","स्किन और फेस",["skin","face"],"🧴",["Skin & Face","Skin Care","Face Care"]],
+    ["Beauty & Cosmetics","ब्यूटी और कॉस्मेटिक्स",["beauty","cosmetic","makeup"],"💄",["Beauty & Cosmetics","Cosmetics","Makeup"]],
+    ["Feminine Hygiene","फेमिनिन हाइजीन",["feminine","sanitary"],"🌸",["Feminine Hygiene","Sanitary Products"]],
+    ["Baby Care","बेबी केयर",["baby","infant"],"🍼",["Baby Care","Baby & Kids Care"]],
+    ["Health & Pharma","हेल्थ और फार्मा",["health","pharma","first aid","otc"],"🩹",["Health & Pharma","Health & Wellness","Basic OTC & First Aid","First Aid","OTC"]],
+    ["Sexual Wellness","सेक्सुअल वेलनेस",["sexual wellness","condom","lubricant"],"💗",["Sexual Wellness","Sexual Wellness Products"]]
   ]},
   { title:"Household Essentials", hi:"घर की ज़रूरतें", tiles:[
-    ["Home & Lifestyle","होम और लाइफस्टाइल",["home","lifestyle","decor"],"🏠"],
-    ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",["clean","repellent","detergent"],"🧹"],
-    ["Electronics","इलेक्ट्रॉनिक्स",["electronic","mobile","electrical"],"🔌"],
-    ["Stationery & Games","स्टेशनरी और गेम्स",["stationery","game","toy","book"],"🎲"]
+    ["Home & Lifestyle","होम और लाइफस्टाइल",["home","lifestyle","decor"],"🏠",["Home & Lifestyle","Home & Kitchen","Home Decor","Furniture & Decor","Home"]],
+    ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",["clean","repellent","detergent"],"🧹",["Cleaners & Repellents","Home Care & Cleaning","Cleaning Supplies","Household Essentials"]],
+    ["Electronics","इलेक्ट्रॉनिक्स",["electronic","mobile","electrical"],"🔌",["Electronics","Electronics & Appliances","Small Electronics","Mobile Accessories","Electrical","Electrical Accessories"]],
+    ["Stationery & Games","स्टेशनरी और गेम्स",["stationery","game","toy","book"],"🎲",["Stationery & Games","Stationery","Books & Stationery","Books","Pooja Essentials"]]
   ]}
 ];
 let selectedDisplayTile = null;
+function normalizeCategoryForTile(value) {
+  return String(value || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[–—-]/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+// Category tiles use exact category aliases, never partial word/name matches.
+// This prevents "Fruits" from also matching "Dry Fruits".
 function tileMatchesProduct(tile, product) {
-  const category = String(product.originalCategory || product.category || "").toLowerCase();
-  const name = String(product.name || "").toLowerCase();
-  return tile[2].some(term => category.includes(term) || (term.length > 5 && name.includes(term)));
+  const allowed = (tile[4] || []).map(normalizeCategoryForTile);
+  const candidates = [product.originalCategory, product.category]
+    .map(normalizeCategoryForTile)
+    .filter(Boolean);
+  return candidates.some(category => allowed.includes(category));
 }
 function displayTileImage(tile) {
   const p = products.find(item => tileMatchesProduct(tile, item) && item.image);

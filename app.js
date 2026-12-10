@@ -604,9 +604,7 @@ function renderProducts() {
             <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
               ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("MRP पूछें", "MRP on request")}
             </span>
-            ${productOrderReady(p, defaultPack)
-              ? `<button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ जोड़ें", "＋ Add")}</button>`
-              : `<button class="add-btn price-request-btn" onclick="requestProductPrice('${p.id}')">${tr("WhatsApp पर MRP पूछें", "Request MRP on WhatsApp")}</button>`}
+            <button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ जोड़ें", "＋ Add")}</button>
           </div>
         </div>
       </article>

@@ -201,11 +201,26 @@ async function loadProducts() {
       category: canonicalCategory(p.category || "Other")
     }));
   } else {
-    const { data, error } = await supabaseClient
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("name_en");
+    // Load every active product in pages. Supabase/PostgREST may cap a
+    // single response (commonly 1,000 rows), so never rely on one unpaged query.
+    const pageSize = 500;
+    const allRows = [];
+    let from = 0;
+    let error = null;
+    while (true) {
+      const { data: page, error: pageError } = await supabaseClient
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("name_en", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (pageError) { error = pageError; break; }
+      const rows = page || [];
+      allRows.push(...rows);
+      if (rows.length < pageSize) break;
+      from += pageSize;
+    }
 
     if (error) {
       console.error("Supabase products error:", error);
@@ -221,7 +236,7 @@ async function loadProducts() {
         category: canonicalCategory(p.category || "Other")
       }));
     } else {
-      const dbProducts = (data || []).map(p => {
+      const dbProducts = allRows.map(p => {
         const name = p.name_en || p.name_hi || "Product";
         const local = localMap.get(norm(name)) || {};
         const originalCategory = p.category || local.category || "Other";
@@ -534,22 +549,59 @@ function renderProducts() {
     return;
   }
 
-  const q = $("#searchInput").value.trim().toLowerCase();
+  const q = $("#searchInput").value.trim();
+  const normalizeSearch = value => String(value || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("en")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  // Common Hindi/English and regional spellings. Aliases improve discovery;
+  // they do not create or add products that are absent from the catalogue.
+  const searchAliases = [
+    ["lemon", "nimbu", "nimboo", "limbu", "limon", "नींबू", "નિંબુ", "લીંબુ"],
+    ["potato", "aloo", "alu", "आलू", "બટાકા"],
+    ["onion", "pyaz", "pyaaz", "कांदा", "प्याज", "ડુંગળી"],
+    ["tomato", "tamatar", "टमाटर", "ટામેટા"],
+    ["coriander", "dhaniya", "dhania", "धनिया", "કોથમીર"],
+    ["cucumber", "kheera", "khira", "kakdi", "खीरा", "કાકડી"],
+    ["brinjal", "baingan", "बैंगन", "રીંગણ"],
+    ["okra", "bhindi", "bhendi", "lady finger", "भिंडी", "ભીંડા"],
+    ["ginger", "adrak", "अदरक", "આદુ"],
+    ["garlic", "lahsun", "लहसुन", "લસણ"],
+    ["chilli", "chili", "mirchi", "मिर्च", "મરચાં"],
+    ["cauliflower", "phool gobhi", "gobhi", "फूलगोभी", "ફૂલકોબી"],
+    ["cabbage", "patta gobhi", "पत्तागोभी", "કોબી"],
+    ["spinach", "palak", "पालक", "પાલક"],
+    ["mint", "pudina", "पुदीना", "ફુદીનો"],
+    ["banana", "kela", "केला", "કેળા"],
+    ["apple", "seb", "सेब", "સફરજન"],
+    ["pomegranate", "anar", "anaar", "अनार", "દાડમ"],
+    ["watermelon", "tarbooz", "तरबूज", "તરબૂચ"],
+    ["papaya", "papita", "पपीता", "પપૈયું"],
+    ["grapes", "angoor", "अंगूर", "દ્રાક્ષ"]
+  ];
+  const expandedSearchTokens = query => {
+    const tokens = normalizeSearch(query).split(/\s+/).filter(Boolean);
+    return tokens.map(token => {
+      const group = searchAliases.find(items => items.some(alias => normalizeSearch(alias) === token));
+      return group ? group.map(normalizeSearch) : [token];
+    });
+  };
+  const tokenGroups = expandedSearchTokens(q);
 
-  const list = products.filter(p =>
-    (activeCategory === "All" || (selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); const tile = displayCategorySections[si]?.tiles[ti]; return tile ? tileMatchesProduct(tile, p) : false; })() : p.category === activeCategory)) &&
-    (
-      !q ||
-      (
-        p.name + " " +
-        p.nameHi + " " +
-        p.category + " " +
-        p.originalCategory + " " +
-        p.description + " " +
-        p.descriptionEn
-      ).toLowerCase().includes(q)
-    )
-  );
+  const list = products.filter(p => {
+    const categoryMatches = activeCategory === "All" ||
+      (selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); const tile = displayCategorySections[si]?.tiles[ti]; return tile ? tileMatchesProduct(tile, p) : false; })() : p.category === activeCategory);
+    const searchableText = normalizeSearch([
+      p.name, p.nameHi, p.brand, p.packSize, p.unit,
+      p.category, p.originalCategory, p.description,
+      p.descriptionEn, p.productDetails, p.sellingType
+    ].filter(Boolean).join(" "));
+    const searchMatches = !tokenGroups.length || tokenGroups.every(group =>
+      group.some(token => searchableText.includes(token))
+    );
+    return categoryMatches && searchMatches;
+  });
 
   $("#productHeading").textContent =
     activeCategory === "All" ? tr("All Products", "All Products") :
@@ -817,7 +869,14 @@ ${payment === "UPI" ? "Please verify UPI payment manually before dispatch." : "C
 }
 
 /* EVENT LISTENERS */
-$("#searchInput").addEventListener("input", renderProducts);
+$("#searchInput").addEventListener("input", () => {
+  // A customer search should search the complete active catalogue, not remain
+  // trapped inside whichever category tile was previously selected.
+  activeCategory = "All";
+  selectedDisplayTile = null;
+  document.querySelectorAll(".category-tile.active").forEach(node => node.classList.remove("active"));
+  renderProducts();
+});
 
 $("#cartOpen").onclick = () => {
   $("#cartDrawer").classList.add("open");

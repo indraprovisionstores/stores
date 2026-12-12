@@ -603,6 +603,23 @@ function renderProducts() {
     return categoryMatches && searchMatches;
   });
 
+  // In All Products, keep the storefront's existing category sequence:
+  // Fresh Produce first, Atta/Rice/Dal second, then the remaining tiles
+  // in the exact order already shown in the category sections. Preserve
+  // the original order of products within each category.
+  const displayTileOrder = displayCategorySections.flatMap(section => section.tiles);
+  const orderedList = activeCategory === "All"
+    ? list.map((product, index) => ({
+        product,
+        index,
+        rank: displayTileOrder.findIndex(tile => tileMatchesProduct(tile, product))
+      })).sort((a, b) => {
+        const rankA = a.rank < 0 ? displayTileOrder.length : a.rank;
+        const rankB = b.rank < 0 ? displayTileOrder.length : b.rank;
+        return rankA - rankB || a.index - b.index;
+      }).map(item => item.product)
+    : list;
+
   $("#productHeading").textContent =
     activeCategory === "All" ? tr("All Products", "All Products") :
     (selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); const tile = displayCategorySections[si]?.tiles[ti]; return tile ? (currentLang === "hi" ? tile[1] : tile[0]) : tr("All Products","All Products"); })() : categoryLabel(activeCategory));
@@ -610,7 +627,7 @@ function renderProducts() {
   $("#resultCount").textContent =
     list.length + " " + tr("सामान", "items");
 
-  $("#productGrid").innerHTML = list.map(p => {
+  $("#productGrid").innerHTML = orderedList.map(p => {
     const packSku = Boolean(p.packSize);
     const measured = isMeasuredProduct(p) && !packSku;
     const defaultPack = measured

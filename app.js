@@ -391,45 +391,35 @@ function categoryLabel(cat) {
   return currentLang === "hi" ? (categoryHindi[cat] || cat) : cat;
 }
 
-/* Screenshot-style category sections: tiles filter the existing product records. */
-const displayCategorySections = [
-  { title:"Grocery & Kitchen", hi:"किराना और किचन", tiles:[
-    ["Vegetables & Fruits","सब्ज़ियाँ और फल",["vegetable","fruit"],"🥬",["Vegetables & Fruits","Vegetables and Fruits","Fruits & Vegetables","Fresh Produce","Vegetables","Fruits","Flower Vegetables & Beans","Tropical & Regional Fruits"]],
-    ["Atta, Rice & Dal","आटा, चावल और दाल",["atta","flour","rice","dal","pulse","grocery","staple"],"🌾",["Atta, Rice & Dal","Atta, Flour & Rava","Rice & Poha","Dals & Pulses","Grocery & Staples","Grocery","Grocery Items","Daily Essentials & Grocery","Staples","Salt, Sugar & Jaggery","Besan, Sooji & Maida","Rajma, Chhole & Other Pulses"]],
-    ["Oil, Ghee & Masala","तेल, घी और मसाले",["oil","ghee","masala","spice"],"🫙",["Oil, Ghee & Masala","Oils & Ghee","Cooking Oil & Ghee","Spices & Masala","Masala & Spices"]],
-    ["Dairy & Bread","डेयरी और ब्रेड",["dairy","milk","bread"],"🥛",["Dairy & Bread","Dairy & Bakery","Dairy Products","Dairy","Bread"]],
-    ["Bakery & Biscuits","बेकरी और बिस्कुट",["bakery","biscuit","cookie"],"🍪",["Bakery & Biscuits","Bakery","Biscuits","Bakery & Bakery"]],
-    ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",["dry fruit","nut","cereal"],"🥜",["Dry Fruits & Cereals","Dry Fruits","Dry Fruits & Nuts","Berries & Dry Fruits","Nuts & Seeds","Cereals"]],
-    ["Plant Based Meat","प्लांट-बेस्ड मीट",["plant based","plant-based"],"🥗",["Plant Based Meat","Plant-Based Meat"]],
-    ["Kitchenware & Appliances","किचनवेयर और अप्लायंसेज़",["kitchen","cookware","appliance"],"🍳",["Kitchenware & Appliances","Home & Kitchen","Kitchen & Dining","Cookware","Storage & Organization"]]
-  ]},
-  { title:"Snacks & Drinks", hi:"स्नैक्स और पेय", tiles:[
-    ["Chips & Namkeen","चिप्स और नमकीन",["snack","chips","namkeen"],"🥔",["Chips & Namkeen","Chips, Namkeen & More","Snacks & Beverages","Namkeen","Chips"]],
-    ["Sweets & Chocolates","मिठाई और चॉकलेट",["sweet","chocolate","confection"],"🍫",["Sweets & Chocolates","Sweets","Chocolates","Confectionery"]],
-    ["Drinks & Juices","ड्रिंक्स और जूस",["drink","juice","beverage"],"🧃",["Drinks & Juices","Juices","Beverages","Soft Drinks"]],
-    ["Tea, Coffee & Beverages","चाय, कॉफी और पेय",["tea","coffee"],"☕",["Tea, Coffee & Beverages","Tea & Coffee","Tea","Coffee"]],
-    ["Instant Food","इंस्टेंट फूड",["instant","noodle","ready to eat"],"🍜",["Instant Food","Ready to Eat","Noodles"]],
-    ["Sauces & Spreads","सॉस और स्प्रेड्स",["sauce","spread","ketchup"],"🥫",["Sauces & Spreads","Sauces","Spreads"]],
-    ["Paan Corner","पान कॉर्नर",["paan","mouth freshener","mukhwas"],"🌿",["Paan Corner","Mouth Fresheners","Mukhwas"]],
-    ["Ice Creams","आइसक्रीम",["ice cream","frozen dessert"],"🍦",["Ice Creams","Ice Cream","Frozen Desserts"]]
-  ]},
-  { title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर", tiles:[
-    ["Bath & Body","बाथ और बॉडी",["bath","body","soap"],"🧼",["Bath & Body","Bath and Body","Personal Care","Oral Care"]],
-    ["Hair","हेयर केयर",["hair"],"🧴",["Hair","Hair Care"]],
-    ["Skin & Face","स्किन और फेस",["skin","face"],"🧴",["Skin & Face","Skin Care","Face Care"]],
-    ["Beauty & Cosmetics","ब्यूटी और कॉस्मेटिक्स",["beauty","cosmetic","makeup"],"💄",["Beauty & Cosmetics","Cosmetics","Makeup"]],
-    ["Feminine Hygiene","फेमिनिन हाइजीन",["feminine","sanitary"],"🌸",["Feminine Hygiene","Sanitary Products"]],
-    ["Baby Care","बेबी केयर",["baby","infant"],"🍼",["Baby Care","Baby & Kids Care"]],
-    ["Health & Pharma","हेल्थ और फार्मा",["health","pharma","first aid","otc"],"🩹",["Health & Pharma","Health & Wellness","Basic OTC & First Aid","First Aid","OTC"]],
-    ["Sexual Wellness","सेक्सुअल वेलनेस",["sexual wellness","condom","lubricant"],"💗",["Sexual Wellness","Sexual Wellness Products"]]
-  ]},
-  { title:"Household Essentials", hi:"घर की ज़रूरतें", tiles:[
-    ["Home & Lifestyle","होम और लाइफस्टाइल",["home","lifestyle","decor"],"🏠",["Home & Lifestyle","Home & Kitchen","Home Decor","Furniture & Decor","Home"]],
-    ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",["clean","repellent","detergent"],"🧹",["Cleaners & Repellents","Home Care & Cleaning","Cleaning Supplies","Household Essentials"]],
-    ["Electronics","इलेक्ट्रॉनिक्स",["electronic","mobile","electrical"],"🔌",["Electronics","Electronics & Appliances","Small Electronics","Mobile Accessories","Electrical","Electrical Accessories"]],
-    ["Stationery & Games","स्टेशनरी और गेम्स",["stationery","game","toy","book"],"🎲",["Stationery & Games","Stationery","Books & Stationery","Books","Pooja Essentials"]]
-  ]}
+/* Every database category gets its own tile. Similar categories are not merged. */
+let displayCategorySections = [];
+const categorySectionOrder = [
+  {title:"Fruits & Vegetables", hi:"फल और सब्ज़ियाँ", test:/vegetable|fruit/i},
+  {title:"Grocery & Staples", hi:"किराना और राशन", test:/atta|rice|dal|pulse|rajma|chhole|besan|sooji|maida|sugar|salt|jaggery|masala|spice|oil|ghee/i},
+  {title:"Dairy & Bakery", hi:"डेयरी और बेकरी", test:/dairy|bread|bakery|biscuit/i},
+  {title:"Snacks & Beverages", hi:"स्नैक्स और पेय", test:/chips|namkeen|snack|drink|juice|tea|coffee|sweet|chocolate|ice cream|paan|sauce|spread|instant|popcorn|papad|nachos/i},
+  {title:"Personal Care & Baby", hi:"पर्सनल केयर और बेबी", test:/shampoo|toothpaste|hair|skin|beauty|bath|body|feminine|baby|diaper|wipe|sexual|health|pharma/i},
+  {title:"Home, Kitchen & Cleaning", hi:"होम, किचन और सफ़ाई", test:/kitchen|home|detergent|clean|air freshener|fabric conditioner|repellent/i},
+  {title:"Electronics & Stationery", hi:"इलेक्ट्रॉनिक्स और स्टेशनरी", test:/electronic|mobile|electrical|stationery|book|game/i},
+  {title:"Other Categories", hi:"अन्य कैटेगरी", test:/.*/}
 ];
+const categoryEmoji = [
+  [/vegetable|fruit/i,"🥬"],[/atta|flour/i,"🌾"],[/rice/i,"🍚"],[/dal|pulse|rajma|chhole/i,"🫘"],
+  [/oil|ghee/i,"🫙"],[/masala|spice/i,"🌶️"],[/dairy|milk|bread|bakery/i,"🥛"],[/biscuit/i,"🍪"],
+  [/chips|namkeen|snack|popcorn|nachos|papad/i,"🥨"],[/drink|juice|tea|coffee/i,"🧃"],[/sweet|chocolate/i,"🍫"],
+  [/shampoo|hair/i,"🧴"],[/toothpaste|oral/i,"🪥"],[/baby|diaper|wipe/i,"🍼"],[/health|pharma|first aid/i,"🩹"],
+  [/kitchen|cookware/i,"🍳"],[/clean|detergent|freshener|repellent/i,"🧹"],[/electronic|mobile|electrical/i,"🔌"],
+  [/stationery|book|game/i,"📚"],[/ice cream/i,"🍦"],[/dry fruit|nut/i,"🥜"]
+];
+function categoryIcon(name){const hit=categoryEmoji.find(([re])=>re.test(name));return hit?hit[1]:"🛒";}
+function rebuildDisplayCategorySections(){
+  const names=[...new Set(products.map(p=>String(p.originalCategory||p.category||"Other").trim()).filter(Boolean))];
+  const ordered=names.sort((a,b)=>{
+    const rank=x=>{const i=categorySectionOrder.findIndex(g=>g.test.test(x));return i<0?99:i;};
+    return rank(a)-rank(b)||a.localeCompare(b);
+  });
+  displayCategorySections=categorySectionOrder.map(group=>({title:group.title,hi:group.hi,tiles:ordered.filter(name=>group.test.test(name)).map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])})).filter(section=>section.tiles.length);
+}
 let selectedDisplayTile = null;
 function normalizeCategoryForTile(value) {
   return String(value || "")
@@ -456,6 +446,7 @@ function displayTileImage(tile) {
   return p ? p.image : "";
 }
 function buildCategoryTiles() {
+  rebuildDisplayCategorySections();
   const host = $("#categoryGrid");
   host.innerHTML = `<button class="category-tile category-all ${activeCategory === "All" ? "active" : ""}" data-category="All"><span>🛍️</span><b>${tr("सभी सामान","All")}</b></button>` + displayCategorySections.map((section, si) => `
     <section class="category-display-section">
